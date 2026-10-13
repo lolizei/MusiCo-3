@@ -51,7 +51,7 @@ else {
       webPreferences:{sandbox:true, contextIsolation:true, nodeIntegration:false, webSecurity:true, preload:path.join(import.meta.dirname, 'preload.cjs')},
     });
     window.removeMenu();
-    window.webContents.on('page-title-updated', event => event.preventDefault());
+    window.on('page-title-updated', event => event.preventDefault());
     ipcMain.handle('app:quit', event => {
       if (!window || event.sender !== window.webContents || event.senderFrame !== window.webContents.mainFrame || !isAppAddress(event.sender.getURL())) return false;
       // close() goes through the same unsaved-project/recording guard as X.
