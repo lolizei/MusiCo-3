@@ -10,3 +10,4 @@ tests/smoke/*.png
 *.log
 release/
 /.local-tools/
+/build/build-info.json

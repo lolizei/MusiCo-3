@@ -1,8 +1,8 @@
 {
   "name": "beat-exe",
   "private": true,
-  "version": "0.2.0",
-  "description": "BEAT.EXE — a cute hacker-terminal live coding music editor powered by Strudel",
+  "version": "0.2.1",
+  "description": "BEAT.EXE \u2014 a cute hacker-terminal live coding music editor powered by Strudel",
   "type": "module",
   "main": "desktop/main.mjs",
   "author": "lolizei",
@@ -15,7 +15,7 @@
   },
   "scripts": {
     "dev": "vite",
-    "build": "tsc --noEmit && vite build",
+    "build": "tsc --noEmit && vite build && node scripts/build-info.mjs",
     "preview": "vite preview",
     "typecheck": "tsc --noEmit",
     "test": "tsx --test tests/unit/*.test.ts",
@@ -33,7 +33,7 @@
     "test:sonic-pi": "node --import tsx tests/smoke/sonic-pi.mjs",
     "test:endurance": "npm run build && node tests/smoke/endurance.mjs",
     "desktop": "npm run build && electron .",
-    "desktop:build": "npm run build && electron-builder --win zip --x64",
+    "desktop:build": "npm run build && electron-builder --win zip --x64 --config electron-builder-windows.cjs",
     "test:desktop": "node tests/smoke/desktop.mjs",
     "desktop:share": "npm run desktop:build && node scripts/desktop-release.mjs",
     "test:distribution": "node tests/smoke/distribution.mjs",

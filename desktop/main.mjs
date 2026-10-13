@@ -1,12 +1,15 @@
 import { app, BrowserWindow, dialog, net, protocol, session, ipcMain } from 'electron';
 import path from 'node:path';
 import { pathToFileURL } from 'node:url';
-import { mkdirSync } from 'node:fs';
+import { mkdirSync, readFileSync } from 'node:fs';
 import { assetPath, isAppAddress } from './paths.mjs';
 import { setupSonicPi } from './sonic-pi-ipc.mjs';
 
 const origin = 'beat://app';
 const assets = path.join(import.meta.dirname, '..', 'dist');
+let buildId = `${app.getVersion()} development`;
+try { buildId = JSON.parse(readFileSync(path.join(assets, 'build-info.json'), 'utf8')).buildId; }
+catch { /* A source checkout can start before the first production build. */ }
 // Test runs use isolated temporary data, never the user's music/projects.
 const profile = process.env.BEAT_TEST_USER_DATA ?? path.join(app.getPath('appData'), 'MusiCo-3');
 mkdirSync(profile, {recursive:true});
@@ -43,11 +46,12 @@ else {
     session.defaultSession.setPermissionRequestHandler((contents, permission, callback) => callback(allowedPermissions.has(permission) && isAppAddress(contents.getURL())));
     session.defaultSession.setPermissionCheckHandler((contents, permission) => allowedPermissions.has(permission) && !!contents && isAppAddress(contents.getURL()));
     window = new BrowserWindow({
-      title: 'MusiCo-3 — BEAT.EXE', width:1280, height:850, minWidth:360, minHeight:500,
+      title: `MusiCo-3 — ${buildId}`, width:1280, height:850, minWidth:360, minHeight:500,
       backgroundColor:'#090B12', autoHideMenuBar:true, show:false,
       webPreferences:{sandbox:true, contextIsolation:true, nodeIntegration:false, webSecurity:true, preload:path.join(import.meta.dirname, 'preload.cjs')},
     });
     window.removeMenu();
+    window.webContents.on('page-title-updated', event => event.preventDefault());
     ipcMain.handle('app:quit', event => {
       if (!window || event.sender !== window.webContents || event.senderFrame !== window.webContents.mainFrame || !isAppAddress(event.sender.getURL())) return false;
       // close() goes through the same unsaved-project/recording guard as X.

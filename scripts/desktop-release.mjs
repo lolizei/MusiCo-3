@@ -1,3 +1,4 @@
+import { writeBuildManifest } from './build-manifest.mjs';
 import { cp, mkdir, mkdtemp, readFile, writeFile } from 'node:fs/promises';
 import { createHash } from 'node:crypto';
 import { spawnSync } from 'node:child_process';
@@ -12,7 +13,7 @@ await readFile(path.join(packagedApp,'resources','app.asar'));
 await mkdir(release,{recursive:true});
 const stage=await mkdtemp(path.join(release,'source-'));
 const source=path.join(stage,'MusiCo-3-source');await mkdir(source);
-for(const name of ['src','public','build','desktop','scripts','docs','songs','steam','tests','.gitignore','README.md','CHANGELOG.md','LICENSE','package.json','package-lock.json','electron-builder.yml','electron-builder-linux.cjs','index.html','tsconfig.json','vite.config.ts']) {
+for(const name of ['src','public','build','desktop','scripts','docs','songs','steam','tests','.gitignore','.nvmrc','README.md','CHANGELOG.md','LICENSE','package.json','package-lock.json','electron-builder.yml','electron-builder-linux.cjs', 'electron-builder-windows.cjs','index.html','tsconfig.json','vite.config.ts']) {
   await cp(path.join(root,name),path.join(source,name),{recursive:true,filter:entry=>!['dist','extension-dist','artifacts'].includes(path.basename(entry)) && !entry.endsWith('.png')});
 }
 // Include the installed production libraries' sources and license files, in
@@ -33,7 +34,10 @@ const noticeText=notices.join('\n')+'\n';
 await writeFile(path.join(source,'THIRD_PARTY_NOTICES.md'),noticeText);
 await writeFile(path.join(release,'THIRD_PARTY_NOTICES.md'),noticeText);
 const archive=path.join(release,`MusiCo-3-${manifest.version}-source.zip`);
-const result=spawnSync('powershell.exe',['-NoProfile','-File',path.join(root,'scripts','archive.ps1'),source,archive],{stdio:'inherit',windowsHide:true});
+const zipDirectory = (source, target) => process.platform === 'win32'
+  ? spawnSync('powershell.exe', ['-NoProfile','-File',path.join(root,'scripts/archive.ps1'),source,target], {stdio:'inherit',windowsHide:true})
+  : spawnSync(process.env.BEAT_BUILD_PYTHON || 'python3', [path.join(root,'scripts/linux-archive.py'),'zip',source,target], {stdio:'inherit'});
+const result=zipDirectory(source,archive);
 if(result.status!==0) throw new Error('Source ZIP failed');
 for(const name of ['DESKTOP.md','CUSTOMIZING.md','SECURITY-REVIEW.md','STEAM_RELEASE.md','SAMPLES.md','SAMPLE_LICENSES.md']) await cp(path.join(root,'docs',name),path.join(release,name));
 await cp(path.join(root,'LICENSE'),path.join(release,'LICENSE'));
@@ -42,10 +46,12 @@ await cp(packagedApp,path.join(bundle,'MusiCo-3'),{recursive:true});
 for(const name of [path.basename(archive),'LICENSE','THIRD_PARTY_NOTICES.md','DESKTOP.md','CUSTOMIZING.md','SECURITY-REVIEW.md','STEAM_RELEASE.md','SAMPLES.md','SAMPLE_LICENSES.md']) await cp(path.join(release,name),path.join(bundle,name));
 await cp(path.join(root,'songs'),path.join(bundle,'songs'),{recursive:true});
 const bundleArchive=path.join(release,`MusiCo-3-${manifest.version}-windows-x64.zip`);
-const bundled=spawnSync('powershell.exe',['-NoProfile','-File',path.join(root,'scripts','archive.ps1'),bundle,bundleArchive],{stdio:'inherit',windowsHide:true});
+const bundled=zipDirectory(bundle,bundleArchive);
 if(bundled.status!==0) throw new Error('Windows share ZIP failed');
 const sums=[];
 // Stale builds and earlier quarantined launchers are excluded.
 for(const name of [path.basename(bundleArchive), path.basename(archive)]) sums.push(`${createHash('sha256').update(await readFile(path.join(release,name))).digest('hex')}  ${name}`);
 await writeFile(path.join(release,'SHA256SUMS.txt'),sums.join('\n')+'\n');
 console.log(`Ready to share: ${bundleArchive}\nExtract the ZIP, then run MusiCo-3/MusiCo-3.exe. Matching source, licenses and guides are included.`);
+
+await writeBuildManifest(release, 'win32', 'x64', [path.basename(bundleArchive), path.basename(archive)], path.join(packagedApp, 'resources/app.asar'));

@@ -15,7 +15,9 @@ await access(zip);
 // A new staging directory prevents old files/configuration leaking into a depot.
 const stage=await mkdtemp(path.join(root,'release',`steam-${project.appId}-`));
 const extracted=path.join(stage,'extracted');await mkdir(extracted);
-const result=spawnSync('powershell.exe',['-NoProfile','-File',path.join(root,'scripts/extract.ps1'),zip,extracted],{stdio:'inherit',windowsHide:true});
+const result = process.platform === 'win32'
+  ? spawnSync('powershell.exe',['-NoProfile','-File',path.join(root,'scripts/extract.ps1'),zip,extracted],{stdio:'inherit',windowsHide:true})
+  : spawnSync(process.env.BEAT_BUILD_PYTHON || 'python3', [path.join(root,'scripts/extract-zip.py'),zip,extracted], {stdio:'inherit'});
 if(result.status!==0)throw new Error('Could not extract the matching share ZIP.');
 const content=path.join(stage,'content');
 await cp(path.join(extracted,'MusiCo-3-Windows'),content,{recursive:true});
