@@ -1,0 +1,113 @@
++-----------------------------------------+
+|  M U S I C O : 3  /  B E A T . E X E    |
+|  dein Terminal. dein Beat. deine Musik.  |
++-----------------------------------------+
+
+Version 0.2.1 / Entwicklungsversion für Windows und Linux.
+Entwurf aktualisiert: 13. Oktober 2026. Keine zusätzliche proprietäre Lizenz.
+Beta-Zugang über Steam ändert keine bereits eingeräumten AGPL-Rechte.
+Dieser Hinweis enthält kein NDA und keine Pflicht, Feedback abzugeben.
+
+code for music / MusiCo-3 — Hinweise zur Softwarelizenz
+Herausgeber: [[REPLACE]]
+Kontakt: [[REPLACE]]
+Gültig ab: [[REPLACE]]
+
+Der Anwendungscode steht unter GNU AGPL Version 3; für den eigenen Projektcode
+gilt Version 3 oder eine spätere Version (AGPL-3.0-or-later). Strudel und andere
+Komponenten behalten ihre jeweiligen Lizenzhinweise. Dieser deutsche Text
+erläutert die Lizenzen und fügt keine Einschränkungen hinzu. Maßgeblich sind die
+vollständige englische AGPL und die jeweiligen Drittanbieterlizenzen.
+
+Du darfst die Software unter der jeweils geltenden Lizenz verwenden, untersuchen,
+ändern und weitergeben. Passender vollständiger Quellcode und Build-Materialien
+liegen der Distribution bei. Weitere Release-Archive findest du unter:
+https://github.com/lolizei/MusiCo-3/releases
+Repository: https://github.com/lolizei/MusiCo-3
+Online-Archive können älter als dein installiertes Steam-Build sein. Verwende
+das zu deinem Build gehörende Quellcode-Archiv oder den genannten Kontakt.
+Bei Weitergabe gelten die jeweiligen Quellcode-, Hinweis- und Lizenzpflichten.
+Für veränderte Netzwerkversionen kann zusätzlich AGPL Abschnitt 13 gelten.
+
+Der Herausgeber beansprucht durch die Nutzung der App kein Eigentum an deiner
+eigenen Musik oder deinem Projektcode. Die AGPL erfasst nicht automatisch jede
+Ausgabe; dazu gilt Abschnitt 2. Übernommener Code, Samples und andere Inhalte
+können eigene Bedingungen haben. Die App erteilt keine Rechte an fremden Songs,
+Aufnahmen oder Samples. Dieser Hinweis verbietet keine kommerzielle Nutzung
+deiner Musik; dafür müssen jedoch die Rechte am verwendeten Material vorliegen.
+Eine allgemeine Rechtefreigabe oder Garantie für Lizenzfreiheit besteht nicht.
+
+Das enthaltene Salamander Grand Piano V3 stammt von Alexander Holm (CC BY 3.0).
+Quelle: https://archive.org/details/SalamanderGrandPianoV3
+Lizenz: https://creativecommons.org/licenses/by/3.0/
+Die MP3-Auswahl ist unverändert; die Sample-Zuordnung verwendet lokale Pfade.
+Beachte erforderliche Namensnennung und Lizenzhinweise bei Weitergabe.
+Weitere Hinweise stehen in SAMPLE_LICENSES.md und den Drittanbieterhinweisen.
+Sonic Pi ist eine optionale separate Installation mit eigenen Bedingungen.
+
+RUN führt Musikcode aus. Prüfe geteilten Code und Sample-Quellen vor dem Start.
+Die optionale Sonic-Pi-Verbindung unter Windows führt nach Zustimmung nativen Ruby-Code mit
+Zugriff auf Dateien und Programme aus. Sichere Projekte und exportiere gewünschte
+Aufnahmen. Diese Hinweise beschreiben die Funktion und beschränken keine
+Rechte aus der Softwarelizenz.
+
+LOKALE SPEICHERUNG, OPTIONALE CLOUD UND SICHERUNGSKOPIEN
+
+Desktop-Speicherstände liegen auf deinem Gerät. Über ein optionales CLOUD-Profil
+können Projekte/Code, Einstellungen, Snippets, Sample-Quellen-Metadaten,
+Piano-Roll-Skizzen und Discoveries für Valves Steam Auto-Cloud vorbereitet werden.
+Eine tatsächliche Synchronisierung hängt von der Steam-Konfiguration des
+Herausgebers und deinen Steam-Client-Einstellungen ab. Die Windows/Linux-
+Synchronisierung über Steam ist noch nicht vollständig abgenommen. Dieser
+Hinweis verspricht nicht, dass sie aktiviert ist oder funktioniert.
+
+Die eingegebene öffentliche SteamID64 wählt ein lokales Profil aus; sie ist
+keine Anmeldung oder Authentifizierung bei Steam. Verwende das Profil des
+Steam-Kontos, mit dem du die App startest. Gib kein Passwort und keinen
+Steam-Guard-Code ein. CLOUD zeigt den lokalen Speicherstatus, nicht den Abschluss
+einer Steam-Synchronisierung. Ein Profilwechsel überträgt nicht automatisch
+Musik eines anderen Kontos.
+
+Audio-Caches, exportierte Aufnahmen, die Wiederherstellung ungespeicherter Tabs
+und gerätespezifische Sonic-Pi-Installations-/Zustimmungsdaten werden nicht als
+Cloud-Sammlungen gespeichert. Schriftarten und Sample-Zugriff können sich je
+Gerät unterscheiden. Unabhängige Änderungen einer Sammlung können manuelle
+Konfliktprüfung erfordern. Exportiere Alternativen, bevor du eine Version wählst.
+Beachte die mitgelieferte Cloud-Anleitung und ihre Grenzen.
+
+Sichere editierbare Projekte und exportiere Aufnahmen vor Updates oder dem
+Löschen von Profildaten. Cloud-Synchronisierung ersetzt keine Sicherungskopien.
+Die Aufnahmefunktion erfasst den App-Ausgang ohne Mikrofoneingabe. Nicht
+exportierte Aufnahmen werden nach einem Neustart nicht wiederhergestellt.
+
+Externe Sample-Anbieter und im Code ausgewählte Dienste können Netzwerkanfragen
+erhalten. Strudel kann seine Standard-Sample-Liste bereits beim Start anfordern.
+Valve verarbeitet Steam-Konten, Installation/Updates und aktivierte Cloud-
+Übertragungen nach eigenen Regeln. Angaben zur tatsächlichen Datenverarbeitung
+stehen im Datenschutzhinweis des Herausgebers: [[REPLACE]]. Dieser Lizenzhinweis
+ist keine Einwilligung in Telemetrie, Musik-Uploads oder sonstige Datenverarbeitung.
+
+ENTWICKLUNGSSTATUS
+
+Ein Steam-Upload aktiviert nicht automatisch einen Branch, veröffentlicht nicht
+die Haupt-App und stellt keinen separaten Playtest bereit. Ein bestimmter
+Playtest-Zugang wird nicht zugesagt. Funktionen und Speicherkompatibilität können
+sich ändern. Die native Fenster-Titelleiste zeigt die Build-Kennung; passende
+Quellcode- und Prüfsummeninformationen liegen dem Release-Paket bei. Discoveries
+sind lokale App-Badges, keine nativen Steam-Achievements.
+
+Es gelten die Gewährleistungs- und Haftungsregelungen der jeweiligen Lizenz,
+insbesondere AGPL Abschnitte 15 und 16, soweit gesetzlich zulässig. Zwingende
+gesetzliche Rechte und nicht ausschließbare Haftung bleiben unberührt.
+Eine bestimmte Wiedergabequalität, ständige Sample-Verfügbarkeit oder ein
+bestimmtes Ergebnis werden durch diesen Hinweis nicht zugesichert.
+
+Steams Bedingungen betreffen dein Verhältnis zu Valve und ersetzen nicht die
+Lizenzen der Softwarekomponenten. Dieser Hinweis verlangt keine zusätzlichen
+Nutzungsgebühren, überträgt kein Eigentum und verbietet keine Änderungen.
+Bei Widersprüchen gilt die jeweilige Komponentenlizenz. Die vollständige AGPL
+findest du in LICENSE beziehungsweise im englischen Lizenztext-Paket.
+
+
+--- Vollständige unveränderte GNU AGPL (Englisch) ---
+

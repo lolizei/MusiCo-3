@@ -1,0 +1,132 @@
++----------------------------------------------------------+
+|                  M U S I C O : 3                         |
+|              code for music / BEAT.EXE                   |
+|         your terminal. your patterns. your music.        |
++----------------------------------------------------------+
+
+SOFTWARE LICENSE NOTICE — 0.2.1 DEVELOPMENT RELEASE
+Draft updated: 13 October 2026
+Publisher: [[REPLACE]]
+Contact: [[REPLACE]]
+Effective date: [[REPLACE]]
+
+SYSTEM MESSAGE: welcome to your music playground.
+
+This introduction explains the licenses and operation of MusiCo:3. It is not
+a proprietary license and adds no conditions to the GNU Affero General Public
+License or the licenses of included components. The full AGPL text follows.
+Where this introduction and an applicable component license differ, the
+component license governs that component.
+
+[01] OPEN THE SOURCE
+
+The project's own application code is licensed under AGPL-3.0-or-later.
+Strudel retains its AGPL-3.0 notices; other components retain their licenses.
+You may use, study, modify and redistribute covered software as permitted by
+its applicable license. Keep the required notices and provide the required
+Corresponding Source when distributing covered software. Modified network
+versions can also carry AGPL section 13 obligations.
+
+Matching source, dependency/build materials and notices are included in the
+distributed source archive. Repository: https://github.com/lolizei/MusiCo-3
+Additional source/release archives: https://github.com/lolizei/MusiCo-3/releases
+Online release archives may be older than your installed Steam build.
+The repository or an older release is not a substitute for the source matching
+your binary; use the archive supplied with that build or request it via the
+contact above. This notice grants no separate rights to third-party trademarks.
+
+[02] YOUR BEAT BELONGS TO YOU
+
+Using MusiCo:3 does not give the publisher ownership of your original music or
+project code. The software license does not automatically apply to every audio
+output; see AGPL section 2. Material copied into a project or recording can
+have its own conditions, including samples and adapted code.
+
+This notice does not prohibit commercial use of your music. You still need
+the rights required for compositions, recordings, samples and other material
+you use. A download link, genre preset or exported WAV/FLAC is not copyright
+clearance. No universal royalty-free license for recordings is promised.
+
+[03] CREDIT THE SOUNDS
+
+Bundled piano: Salamander Grand Piano V3, Alexander Holm, CC BY 3.0.
+Source: https://archive.org/details/SalamanderGrandPianoV3
+License: https://creativecommons.org/licenses/by/3.0/
+The included MP3 subset is unchanged; sample-map paths are adapted locally.
+See SAMPLE_LICENSES.md and the supplied third-party notices for attribution
+and component terms. External sample sources have their own licenses.
+Sonic Pi is a separately installed optional program with its own terms.
+
+[04] RUN CODE YOU TRUST
+
+RUN evaluates music code. Review shared projects, snippets and sample URLs
+before executing them. Code may make network requests. The optional Windows
+Sonic Pi bridge executes native Ruby after consent; that code can access local
+files, programs and the network. These are operational explanations, not
+additional restrictions on your license rights.
+
+[05] LOCAL SAVES, OPTIONAL CLOUD AND YOUR BACKUPS
+
+Desktop saves are stored on your device. Projects/code, settings, snippets,
+sample-source metadata, piano-roll sketches and Discoveries can be prepared
+for Valve's Steam Auto-Cloud using the optional CLOUD profile feature. Actual
+synchronization depends on the publisher's Steam configuration and your Steam
+client settings. Windows/Linux Steam synchronization has not yet completed
+acceptance testing; this notice does not promise that it is enabled or working.
+
+A Cloud profile uses the public SteamID64 you select. This is a local profile
+selection, not Steam sign-in or authentication. Use the profile corresponding
+to the Steam account launching the app; do not enter a password or Steam Guard
+code. The CLOUD panel reports local disk-save status, not Steam sync completion.
+Switching profiles does not automatically transfer another account's music.
+
+Cloud collections exclude audio caches, exported recordings, unsaved-workspace
+recovery and machine-specific Sonic Pi installation/consent data. Fonts and
+external sample access may differ between computers. Independent collection
+edits can require manual review; preserve/export alternatives before choosing
+a version. Review the Cloud guide supplied with the application for its limits.
+
+Keep your own editable backups and export recordings you want to retain.
+Cloud synchronization is not a substitute for backups. Recording captures the
+app's output and does not require microphone input. Unexported recordings are
+not restored after restart. Export before an update or deleting profile data.
+
+External sample hosts and code-selected services may receive network requests;
+Strudel can request its default sample map during initialization. Steam handles
+its own account, installation/update and any enabled Cloud transfers. See the
+publisher's privacy notice at [[REPLACE]] for the applicable data practices,
+and the relevant third-party notices. This software license notice is not
+consent to telemetry, uploading music or other personal-data processing.
+
+[06] DEVELOPMENT STATUS AND UPDATES
+
+Version 0.2.1 is a development release for Windows and Linux. Features, storage
+compatibility, access through Steam and external services may change. A build
+uploaded to Steam does not itself activate a branch, release the main app or
+make a separate Playtest available. No particular Playtest access is promised.
+Export backups before updates. The visible native window title identifies the
+build; matching source and build/checksum records accompany its release package.
+
+Ending access through Steam does not revoke rights already granted to copies
+of covered software under their applicable licenses. This notice imposes no
+NDA, streaming ban or mandatory feedback duty. Discoveries are local app badges;
+they are not native Steam achievements.
+
+[07] WARRANTY AND YOUR LEGAL RIGHTS
+
+AGPL sections 15 and 16 and applicable component terms address warranty and
+liability, to the extent permitted by law. This introduction does not expand
+those exclusions or remove rights or liabilities that cannot lawfully be
+excluded. It promises no particular audio result, uninterrupted operation or
+permanent availability of external sounds.
+
+[08] STEAM AND LICENSE PRIORITY
+
+Valve's terms govern your relationship with Valve. This document does not
+replace them or grant permission on Valve's behalf. It adds no arbitration,
+software usage fee, ownership transfer or prohibition on modification,
+redistribution or reverse engineering allowed by the applicable licenses.
+
+END OF PLAIN-LANGUAGE INTRODUCTION
+The following GNU AGPL is reproduced unchanged. Keep it with your copy.
+
