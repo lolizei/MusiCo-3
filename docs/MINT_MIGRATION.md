@@ -116,11 +116,11 @@ pending; direct startup alone is verified here.
 
 ## Deferred work and owner checklist
 
-Stopping after task 2 as requested. Approved task-3 plan: version 0.2.1, a visible
-build ID in the app, and a manifest with source commit, dirty-state flag,
-platform/architecture and archive SHA-256 hashes. It has not been applied.
-Existing SHA256SUMS.txt is the older checksum mechanism, not that new manifest.
-Task 4 (README/Linux/Cloud current-status and history cleanup) is also pending.
+Tasks 1 and 2 were completed first. Follow-up work applies the approved 0.2.1
+version, visible build ID and platform manifests; README/Linux/Cloud status and
+history have been separated. See BUILD_IDENTIFICATION.md. The owner subsequently
+authorized an upload to main App 5067350 only; upload results are recorded
+separately and do not imply branch activation or public release.
 
 - [ ] Listening through speakers/headphones and physical output switching.
 - [ ] WAV/FLAC export listening and playback in another player.

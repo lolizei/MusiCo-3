@@ -1,14 +1,29 @@
 # Linux x64 desktop and Steam test build
 
+## Current status — 2026-10-13
+
+Native Linux development is restored on Mint 22.3. Build/typecheck, 191 unit tests,
+browser/audio smoke suites, two-minute endurance and 13 native Cloud checks passed.
+The Cloud test simulates file transfer; real Steam syncing was not tested.
+The fresh 0.2.0 archive passed 36 archive checks plus current desktop/Cloud and
+production-asset comparisons. Its extracted app started directly from `/tmp`
+with an isolated profile and reached ready. No playback or Steam action was
+performed during that startup check. See [MINT_MIGRATION.md](MINT_MIGRATION.md).
+
+Current source is 0.2.1 with a visible build ID and manifests. Listening,
+physical output switching, Linux Steam acceptance and Steam Deck remain pending.
+Package metadata uses paths relative to PACKAGE.json; keep the complete release
+folder together when relocating the packaging checks or preview preparation.
+
 Build with `npm run desktop:linux:share`. Packaging requires Node.js 22.12+,
 Python 3.10+ and internet for the official Electron Linux runtime. No new
 runtime dependency or Steamworks SDK is linked. Output is separate from Windows:
-`release/linux/MusiCo-3-0.2.0-linux-x64.tar.gz`.
+`release/linux/MusiCo-3-0.2.1-linux-x64.tar.gz`.
 
 Extract and launch as your normal desktop user:
 
 ```sh
-tar -xzf MusiCo-3-0.2.0-linux-x64.tar.gz
+tar -xzf MusiCo-3-0.2.1-linux-x64.tar.gz
 ./MusiCo-3-Linux/MusiCo-3/musico-3
 ```
 
@@ -49,7 +64,7 @@ this does not establish Linux runtime compatibility.
 
 ## Verification and remaining acceptance
 
-Combined Steam Build 25712174 is active on default. Server metadata confirms
+Historical record (2026-10-04): combined Steam Build 25712174 was active on default. Server metadata confirms
 Linux executable `MusiCo-3/musico-3`, Linux-only depot 5067352 and the retained
 Windows manifest. This is a pre-release test build; the app is still unavailable
 for public release. Direct startup was reported by a Linux user; Steam startup
@@ -83,5 +98,17 @@ Before publishing a Linux build, test on Linux: first launch, keyboard RUN,
 offline synth and piano, drum downloads, `.shape(0.45)`, continuous update,
 STOP silence, editor actions, projects/theme persistence, and WAV recording /
 export. Repeat from a Steam installation, including uninstall/reinstall and
-launch without a development server. Listen to the output. This build has
-not yet passed those Linux runtime or listening checks.
+launch without a development server. Listen to the output. Direct startup and automated source checks have passed on Mint. Full packaged
+runtime, Steam installation and listening acceptance still require this checklist.
+
+## Build history
+
+Latest Linux build uploaded to Steam on 2026-10-06: **25756433**, Linux depot
+5067352 manifest **4894062022338730671**. Includes the latest Windows feature
+set (expanded guide, Sound Math, documentation links and Tab focus fixes); the
+verified Windows manifest **6022883511532472894** is retained unchanged.
+Strict build/typecheck, 173 unit tests, 59 real browser checks and 22 Linux
+archive checks passed, plus packaged policy/worklet/piano checks and Steam
+executable flags. Linux runtime/audio and the earlier Steam startup failure
+remain unverified. Branch activation is pending Steamworks sign-in; this
+upload does not release the store product or populate Playtest App 5399950.
