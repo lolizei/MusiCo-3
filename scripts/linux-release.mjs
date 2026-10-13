@@ -16,7 +16,7 @@ const archive = (mode, source, target) => {
 await mkdir(release, { recursive: true });
 const stage = await mkdtemp(path.join(release, 'source-'));
 const source = path.join(stage, 'MusiCo-3-source'); await mkdir(source);
-for (const name of ['src', 'public', 'build', 'desktop', 'scripts', 'docs', 'songs', 'steam', 'tests', '.gitignore', 'README.md', 'CHANGELOG.md', 'LICENSE', 'package.json', 'package-lock.json', 'electron-builder.yml', 'electron-builder-linux.cjs', 'index.html', 'tsconfig.json', 'vite.config.ts']) {
+for (const name of ['src', 'public', 'build', 'desktop', 'scripts', 'docs', 'songs', 'steam', 'tests', '.gitignore', '.nvmrc', 'README.md', 'CHANGELOG.md', 'LICENSE', 'package.json', 'package-lock.json', 'electron-builder.yml', 'electron-builder-linux.cjs', 'index.html', 'tsconfig.json', 'vite.config.ts']) {
   await cp(path.join(root, name), path.join(source, name), { recursive: true, filter: entry => !['dist', 'extension-dist', 'artifacts'].includes(path.basename(entry)) && !entry.endsWith('.png') });
 }
 const lock = JSON.parse(await readFile(path.join(root, 'package-lock.json'), 'utf8'));
@@ -45,5 +45,7 @@ archive('tar', content, path.join(release, archiveName));
 const sha256 = async file => createHash('sha256').update(await readFile(file)).digest('hex');
 await writeFile(path.join(release, 'SHA256SUMS.txt'), `${await sha256(path.join(release, archiveName))}  ${archiveName}\n${await sha256(path.join(release, sourceName))}  ${sourceName}\n`);
 // Preserve a freshly assembled, complete depot folder, separate from Windows.
-await writeFile(path.join(release, 'PACKAGE.json'), JSON.stringify({ version: manifest.version, platform: 'linux', arch: 'x64', content, launchExecutable: 'MusiCo-3/musico-3', runtimeTested: false, archive: archiveName, source: sourceName }, null, 2) + '\n');
+// Resolve content against PACKAGE.json's directory on either host OS.
+const portableContent = path.relative(release, content).split(path.sep).join('/');
+await writeFile(path.join(release, 'PACKAGE.json'), JSON.stringify({ version: manifest.version, platform: 'linux', arch: 'x64', content: portableContent, launchExecutable: 'MusiCo-3/musico-3', runtimeTested: false, archive: archiveName, source: sourceName }, null, 2) + '\n');
 console.log(`Linux package: ${path.join(release, archiveName)}\nSteam content: ${content}\nLinux launch/audio testing is still required.`);

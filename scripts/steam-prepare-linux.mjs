@@ -6,7 +6,7 @@ const root = path.resolve(import.meta.dirname, '..');
 const project = JSON.parse(await readFile(path.join(root, 'steam/project.json'), 'utf8'));
 const pkg = JSON.parse(await readFile(path.join(root, 'release/linux/PACKAGE.json'), 'utf8'));
 const files = steamLinuxBuildFiles(project, pkg.version);
-const contentSource = path.resolve(pkg.content);
+const contentSource = path.resolve(root, 'release/linux', pkg.content);
 const expectedRoot = path.join(root, 'release/linux') + path.sep;
 if (!contentSource.startsWith(expectedRoot) || pkg.platform !== 'linux' || pkg.arch !== 'x64') throw Error('Expected the local Linux release content.');
 for (const file of ['MusiCo-3/musico-3', pkg.source, 'LICENSE', 'THIRD_PARTY_NOTICES.md']) await access(path.join(contentSource, file));
