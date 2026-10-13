@@ -1,6 +1,6 @@
 /// <reference types="vite/client" />
 
-interface Window { desktopApp?: { quit(): Promise<boolean> } }
+interface Window { desktopApp?: { quit(): Promise<boolean>; saves: import('./projects/desktopStorage').DesktopSaves } }
 
 // @strudel/web 1.3.0 ships no .d.ts files. This subset is checked against
 // web.mjs, core/repl.mjs and the bundled superdough exports; see docs/STRUDEL_API.md.

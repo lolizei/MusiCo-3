@@ -1,6 +1,6 @@
 import { useState } from 'react';
 import { filterSnippets, SNIPPETS, TUTORIAL } from './content';
-import { STRUDEL_FUNCTIONS } from '../engines/strudel/functions';
+import { ReferencePanel } from './ReferencePanel';
 import { GuideCompanions } from './GuideCompanions';
 import { MusicReference } from './MusicReference';
 import { SonicPiGuide } from './SonicPiGuide';
@@ -61,6 +61,7 @@ export function BeginnerPanel({ kv, persistent, getCode, engineId, playing, shor
             <p className="step-count">
               step {step + 1} of {TUTORIAL.length}
             </p>
+            <label className="reference-search">Choose a lesson<select aria-label="Choose a lesson" value={step} onChange={e => onStepChange(Number(e.target.value))}>{TUTORIAL.map((lesson, i) => <option key={lesson.title} value={i}>{i + 1}. {lesson.title}</option>)}</select></label>
             <h3 className="step-title">{current.title}</h3>
             {current.text.map((t) => (
               <p key={t}>{t}</p>
@@ -92,7 +93,7 @@ export function BeginnerPanel({ kv, persistent, getCode, engineId, playing, shor
             <div className="snippet-category"><label htmlFor="snippet-category">Category</label><select id="snippet-category" value={category} onChange={e => setCategory(e.target.value)}><option value="all">all</option>{[...new Set(SNIPPETS.map(s => s.category))].map(c => <option key={c} value={c}>{c}</option>)}</select></div>
           </div>
           <ul className="snippet-list">
-            <li className="hint">{snippets.length} snippets. Layers go on a new line; effects chain onto the current line. Ctrl+Z undoes it. Drums need sample downloads.</li>
+            <li className="hint">{snippets.length} snippets. Layers go on a new line; effects chain onto the current line. Ctrl+Z undoes it. Sample drums need downloads; search “offline” for synth drums and other offline starters.</li>
             {snippets.map((s) => (
               <li key={s.label}>
                 <button className="snippet" onClick={() => onInsert(s.code)} title={s.info}>
@@ -107,21 +108,7 @@ export function BeginnerPanel({ kv, persistent, getCode, engineId, playing, shor
           </ul>
         </>}
 
-        {tab === 'reference' && (
-          <dl className="reference">
-            {STRUDEL_FUNCTIONS.map((f) => (
-              <div key={f.name} className="ref-item">
-                <dt>
-                  <code>{f.signature}</code>
-                </dt>
-                <dd>{f.info}</dd>
-              </div>
-            ))}
-            <p className="hint">
-              Full docs: <a href="https://strudel.cc/learn" target="_blank" rel="noreferrer">strudel.cc/learn</a>
-            </p>
-          </dl>
-        )}
+        {tab === 'reference' && <ReferencePanel />}
         </>}
       </div>
     </aside>

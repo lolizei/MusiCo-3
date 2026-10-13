@@ -3,6 +3,7 @@ import { getEngineDescriptor, getEngineInstance } from './registry';
 import type { EngineDiagnostic, EngineState, LogLevel, RunResult } from './types';
 
 export interface EngineSink {
+  soundTriggered?(sound: string): void;
   log(level: LogLevel, message: string): void;
   runtimeError(diagnostic: EngineDiagnostic): void;
 }
@@ -24,6 +25,7 @@ export function useEngine(engineId: string, sink: EngineSink) {
       return;
     }
     engine.setListener({
+      soundTriggered: sound => sinkRef.current.soundTriggered?.(sound),
       state: setState,
       log: (level, message) => sinkRef.current.log(level, message),
       runtimeError: (d) => sinkRef.current.runtimeError(d),

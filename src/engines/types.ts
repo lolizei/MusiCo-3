@@ -31,6 +31,8 @@ export type RunResult = { ok: true } | { ok: false; error: EngineDiagnostic };
 export type LogLevel = 'info' | 'warn' | 'error';
 
 export interface EngineListener {
+  /** A sound event sent to the output scheduler; not a listening assertion. */
+  soundTriggered?(sound: string): void;
   state(state: EngineState): void;
   log(level: LogLevel, message: string): void;
   /** Errors that happen while music is already playing (not during RUN). */

@@ -5,10 +5,13 @@ import { peakLevel, volumeGain } from './wav';
 import { exportFlac } from './flac';
 import { OutputDevices } from './OutputDevices';
 
-export function AudioControls({ getOutput, state, supported, volume, muted, onVolume, onMute, name }: {
+export function AudioControls({ getOutput, state, supported, volume, muted, onVolume, onMute, name, onRecorded, onExported }: {
   getOutput(): EngineAudioOutput | null; state: EngineState; supported: boolean;
   volume: number; muted: boolean; onVolume(value: number): void; onMute(): void; name: string;
+  onRecorded?(): void; onExported?(): void;
 }) {
+  const rewardCallbacks = useRef({ onRecorded, onExported });
+  rewardCallbacks.current = { onRecorded, onExported };
   const [output, setOutput] = useState<EngineAudioOutput | null>(null);
   const [peaks, setPeaks] = useState([0, 0]);
   const [recording, setRecording] = useState(false);
@@ -23,7 +26,7 @@ export function AudioControls({ getOutput, state, supported, volume, muted, onVo
   const recorder = useRef<OutputRecorder | null>(null);
   const finish = async (instance = recorder.current) => {
     if (!instance) return;
-    try { await instance.stop(); if (instance.hasRecording) setWav(instance.wav()); }
+    try { await instance.stop(); if (instance.hasRecording) { setWav(instance.wav()); rewardCallbacks.current.onRecorded?.(); } }
     catch (error) { setError(`Recording could not finish: ${error instanceof Error ? error.message : 'audio unavailable'}`); }
   };
   useEffect(() => {
@@ -35,7 +38,7 @@ export function AudioControls({ getOutput, state, supported, volume, muted, onVo
     const instance = new OutputRecorder(output, (duration, active, warning) => {
       setSeconds(duration); setRecording(active);
       if (warning) setError(warning);
-      if (!active && instance.hasRecording) setWav(instance.wav());
+      if (!active && instance.hasRecording) { setWav(instance.wav()); rewardCallbacks.current.onRecorded?.(); }
     });
     recorder.current = instance;
     return () => {
@@ -84,6 +87,7 @@ export function AudioControls({ getOutput, state, supported, volume, muted, onVo
     const url = URL.createObjectURL(file), link = document.createElement('a');
     link.href = url; link.download = `${fileName.replace(/[^\w -]/g, '_') || 'my-song'}.${extension}`;
     document.body.appendChild(link); link.click(); link.remove(); setTimeout(() => URL.revokeObjectURL(url), 1000);
+    rewardCallbacks.current.onExported?.();
   };
   const saveFlac = async () => {
     if (!wav || encoding) return;

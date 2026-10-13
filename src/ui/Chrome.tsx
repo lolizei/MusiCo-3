@@ -75,7 +75,10 @@ interface ToolbarProps {
   onSettings(): void;
   onCopy(): void;
   onPianoRoll(): void;
+  onSoundMath(): void;
   onSamples(): void;
+  onDiscoveries(): void;
+  onCloud(): void;
   samplesEnabled: boolean;
   shortcuts: Shortcuts;
   liveUpdate: boolean;
@@ -86,6 +89,7 @@ export function Toolbar(p: ToolbarProps) {
   const runTitle = p.canRun ? `${p.playing ? p.liveUpdate ? 'Update the music without stopping' : 'Replace the music (brief gap)' : 'Play your code'} (${key('run')})` : p.disabledReason;
   return (
     <nav className="toolbar" aria-label="Main actions">
+      {window.desktopApp?.saves && <button className="tbtn" onClick={p.onCloud} data-testid="btn-cloud">[ CLOUD ]</button>}
       <button className="tbtn tbtn-primary" onClick={p.onRun} disabled={!p.canRun} title={runTitle} data-testid="btn-run">
         [▶ {p.playing ? 'UPDATE' : 'RUN'}]
       </button>
@@ -114,10 +118,12 @@ export function Toolbar(p: ToolbarProps) {
       <button className="tbtn" onClick={p.onSettings} title={`Customize (${key('settings')})`} data-testid="btn-settings">[SETTINGS]</button>
       <button className="tbtn" onClick={p.onCopy} title="Copy the current editor code" data-testid="btn-copy">[COPY CODE]</button>
       <button className="tbtn" onClick={p.onPianoRoll} title="Build a Strudel melody and drum pattern" data-testid="btn-pianoroll">[PIANO ROLL]</button>
+      <button className="tbtn" onClick={p.onSoundMath} title="Genre sketches and math controls for Strudel" data-testid="btn-sound-math">[SOUND MATH]</button>
       <button className="tbtn" onClick={p.onSamples} disabled={!p.samplesEnabled} title="Manage Strudel sample sources" data-testid="btn-samples">[SAMPLES]</button>
       <button className="tbtn" onClick={p.onHelp} title={`Help (${key('help')})`}>
         [? HELP]
       </button>
+      <button className="tbtn" onClick={p.onDiscoveries} data-testid="btn-discoveries">[♡ DISCOVERIES]</button>
     </nav>
   );
 }

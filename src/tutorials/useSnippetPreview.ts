@@ -4,6 +4,7 @@ import type { RunResult } from '../engines/types';
 /** Previews share the song engine. STOP invalidates in-flight/queued RUNs. */
 export function useSnippetPreview(identity: string, engine: { run(code: string): Promise<RunResult>; stop(): void }, onResult: (title: string, result: RunResult) => void) {
   const [title, setTitle] = useState<string | null>(null);
+  const [revision, setRevision] = useState(0);
   const request = useRef(0);
   const active = useRef(false);
   const currentIdentity = useRef(identity);
@@ -17,6 +18,7 @@ export function useSnippetPreview(identity: string, engine: { run(code: string):
   useEffect(() => { request.current++; active.current = false; setTitle(null); }, [identity]);
   const preview = async (name: string, code: string) => {
     const token = ++request.current, origin = identity;
+    setRevision(token);
     engine.stop();
     active.current = true;
     setTitle(name);
@@ -27,5 +29,5 @@ export function useSnippetPreview(identity: string, engine: { run(code: string):
     if (!result.ok) { active.current = false; setTitle(null); }
     onResult(name, result);
   };
-  return { title, preview, cancel };
+  return { title, preview, cancel, revision };
 }

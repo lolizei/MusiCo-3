@@ -16,6 +16,11 @@ export const MELODY_STARTERS = [
   { title: 'Sleepy cat', info: 'A gentle descending phrase with a rest.', notes: 'g4 e4 d4 c4 ~ c4 d4 e4' },
   { title: 'Moonlight steps', info: 'E-flat gives this C minor phrase its darker color.', notes: 'c4 eb4 g4 bb4 g4 eb4 d4 c4' },
   { title: 'Five-note adventure', info: 'C major pentatonic: C, D, E, G and A.', notes: 'c4 d4 e4 g4 a4 g4 e4 d4' },
+  { title: 'Minor question', info: 'C minor question followed by an answer in the next bar.', notes: '<[c4 eb4 g4 ~] [bb4 g4 eb4 c4]>' },
+  { title: 'Held lantern', info: '@ gives notes more of the bar: C gets two shares, E and G one each.', notes: 'c4@2 e4 g4' },
+  { title: 'Offbeat sparkle', info: 'Rests leave space before each note. Count one-and, two-and.', notes: '~ c5 ~ eb5 ~ g5 ~ eb5' },
+  { title: 'Tiny triplets', info: 'Three notes inside brackets fit into the first half of the bar.', notes: '[c4 e4 g4] c5' },
+  { title: 'Bass and answer', info: 'The same idea in two octaves. Change one note to make it yours.', notes: '<[c3 ~ g3 ~] [c4 eb4 g4 eb4]>' },
 ] as const;
 
 export function melodyCode(notes: string): string {

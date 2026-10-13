@@ -1,4 +1,5 @@
 import { createMemoryStore, type KeyValueStore } from './store';
+import { desktopStorage } from './desktopStorage';
 
 /**
  * localStorage when available. Some browsers block it (private mode, strict
@@ -6,6 +7,8 @@ import { createMemoryStore, type KeyValueStore } from './store';
  * UI can warn the user that saving won't survive a reload.
  */
 export function openBrowserStorage(): { kv: KeyValueStore; persistent: boolean } {
+  const desktop = desktopStorage();
+  if (desktop) return desktop;
   try {
     const ls = window.localStorage;
     const probe = '__beatexe_probe__';

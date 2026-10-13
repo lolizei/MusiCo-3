@@ -1,6 +1,7 @@
 import { forwardRef, useEffect, useImperativeHandle, useRef } from 'react';
 import { basicSetup } from 'codemirror';
-import { isolateHistory, redo, undo } from '@codemirror/commands';
+import { indentLess, indentMore, isolateHistory, redo, undo } from '@codemirror/commands';
+import { acceptCompletion, moveCompletionSelection } from '@codemirror/autocomplete';
 import { EditorView, keymap, Decoration, type DecorationSet } from '@codemirror/view';
 import { Compartment, EditorState, Prec, StateEffect, StateField, EditorSelection, type Extension } from '@codemirror/state';
 import { javascript, javascriptLanguage } from '@codemirror/lang-javascript';
@@ -86,6 +87,9 @@ export const CodeEditor = forwardRef<CodeEditorHandle, CodeEditorProps>(function
     Prec.highest(
       keymap.of([
         { key: 'Mod-z', run: undo, shift: redo, preventDefault: true },
+        { key: 'ArrowDown', run: moveCompletionSelection(true) },
+        { key: 'ArrowUp', run: moveCompletionSelection(false) },
+        { key: 'Tab', run: view => acceptCompletion(view) || indentMore(view), shift: indentLess },
       ]),
     ),
     basicSetup,

@@ -56,7 +56,11 @@ try {
   await content.press('Control+z');check('desktop undo',!(await content.textContent()).includes('desktop edit'));
   await content.press('Control+Shift+Z');check('desktop redo',(await content.textContent()).includes('desktop edit'));
   await content.press('Control+s');await page.getByTestId('dialog-input').fill('desktop-test');await page.getByTestId('dialog-confirm').click();
-  check('desktop project saved',await page.evaluate(()=>JSON.parse(localStorage.getItem('beatexe.projects.v1')).some(p=>p.name==='desktop-test')));
+  await page.waitForFunction(async () => {
+    const snapshot = await window.desktopApp.saves.read();
+    return JSON.parse(snapshot.values['beatexe.projects.v1'] ?? '[]').some(p => p.name === 'desktop-test');
+  });
+  check('desktop project saved in native files', true);
   await mkdir('tests/smoke/artifacts',{recursive:true});await page.screenshot({path:'tests/smoke/artifacts/desktop-app.png'});
   check('no unexpected renderer errors',errors.length===0);
   await app.close();app=null;

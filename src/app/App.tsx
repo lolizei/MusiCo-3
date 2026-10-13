@@ -2,6 +2,7 @@ import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
 import { CodeEditor, type CodeEditorHandle } from '../editor/CodeEditor';
 import { SampleManager } from '../samples/SampleManager';
 import { PianoRoll } from '../editor/piano/PianoRoll';
+import { SoundMathPanel } from '../editor/soundMath/SoundMathPanel';
 import { NoteView } from '../editor/piano/NoteView';
 import { useSnippetPreview } from '../tutorials/useSnippetPreview';
 import { snippetPreviewCode } from '../tutorials/preview';
@@ -35,6 +36,11 @@ import { AudioControls } from '../audio/AudioControls';
 import { useShortcuts } from './useShortcuts';
 import { CommandPalette } from './CommandPalette';
 import { buildPaletteEntries, type PaletteEntry } from './palette';
+import { useDiscoveries } from '../achievements/useDiscoveries';
+import { DiscoveryPanel, DiscoveryCelebration } from '../achievements/DiscoveryPanel';
+import { SNIPPETS } from '../tutorials/content';
+import { CloudPanel } from '../projects/CloudPanel';
+import { saveStatus } from '../projects/desktopStorage';
 
 const MAX_IMPORT_BYTES = 1_000_000;
 
@@ -45,6 +51,24 @@ export default function App() {
   const { settings, update: updateSettings, replace: replaceSettings, settingsSaved } = useSettings(storage.kv);
   const term = useTerminalLog();
   const session = useProjectSession(store);
+  const discoveries = useDiscoveries(storage.kv);
+  const [discoveriesOpen, setDiscoveriesOpen] = useState(false);
+  const [cloudOpen, setCloudOpen] = useState(false);
+  const [desktopSave, setDesktopSave] = useState(saveStatus);
+  useEffect(() => {
+    const update = () => setDesktopSave(saveStatus());
+    window.addEventListener('desktop-save-status', update);
+    return () => window.removeEventListener('desktop-save-status', update);
+  }, []);
+  const playedCode = useRef<string | null>(null);
+  const pianoCode = useRef<string | null>(null);
+  const previewDiscovery = useRef<{ type: 'snippet'; id: string } | { type: 'math' } | null>(null);
+  const previousAppearance = useRef({ theme: settings.themeId, companion: settings.terminalAnimation });
+  useEffect(() => {
+    if (previousAppearance.current.theme !== settings.themeId) discoveries.record({ type: 'theme' });
+    if (previousAppearance.current.companion !== settings.terminalAnimation && settings.terminalAnimation !== 'off') discoveries.record({ type: 'companion' });
+    previousAppearance.current = { theme: settings.themeId, companion: settings.terminalAnimation };
+  }, [settings.themeId, settings.terminalAnimation, discoveries.record]);
 
   const editorRef = useRef<CodeEditorHandle>(null);
   const terminalRef = useRef<TerminalHandle>(null);
@@ -55,6 +79,7 @@ export default function App() {
   const [paletteOpen, setPaletteOpen] = useState(false);
   const [settingsOpen, setSettingsOpen] = useState(false);
   const [pianoOpen, setPianoOpen] = useState(false);
+  const [soundMathOpen, setSoundMathOpen] = useState(false);
   const [samplesOpen, setSamplesOpen] = useState(false);
   const [copyFallback, setCopyFallback] = useState<string | null>(null);
   const panelOpen = settings.beginnerMode;
@@ -90,6 +115,7 @@ export default function App() {
   );
 
   const engine = useEngine(session.project.engine, {
+    soundTriggered: id => discoveries.record({ type: 'sound', id }),
     log: (level, message) => print(message, level === 'error' ? 'error' : level === 'warn' ? 'warn' : 'info'),
     runtimeError: (d) => printError(d, true),
   });
@@ -114,6 +140,14 @@ export default function App() {
       print(`Preview failed: ${result.error.message}`, 'error');
     }
   });
+  useEffect(() => {
+    const event = previewDiscovery.current;
+    if (!event || !audition.title || engine.state !== 'playing') return;
+    const timer = window.setTimeout(() => {
+      if (engine.isPlaying()) discoveries.record(event);
+    }, 2000);
+    return () => clearTimeout(timer);
+  }, [audition.title, audition.revision, engine.state, engine.isPlaying, discoveries.record]);
   const run = useCallback(async () => {
     if (!engine.available) {
       print(engine.descriptor?.unavailableReason ?? 'this engine is not available', 'warn');
@@ -127,6 +161,11 @@ export default function App() {
     const res = await engine.run(code);
     if (live.current.session.activeId !== tabId) return;
     if (res.ok) {
+      if (code.trim()) {
+        playedCode.current = code;
+        if (live.current.session.persisted && live.current.session.project.code === code) discoveries.record({ type: 'song' });
+        if (pianoCode.current === code) discoveries.record({ type: 'piano' });
+      }
       setNoteLabel(live.current.session.project.name);
       print(wasPlaying ? engine.descriptor?.capabilities.liveUpdate
         ? '↻ updated: your changes are applied without restarting playback'
@@ -226,12 +265,14 @@ export default function App() {
     if (!s.persisted) {
       askName('save project', store.uniqueName(s.project.name), 'save', (name) => {
         const p = s.save(code, name);
+        if (code.trim() && playedCode.current === code) discoveries.record({ type: 'song' });
         print(`saved ${p.name}.beat ♡`, 'ok');
       });
       return;
     }
     withErrors(() => {
       const p = s.save(code);
+      if (code.trim() && playedCode.current === code) discoveries.record({ type: 'song' });
       print(`saved ${p.name}.beat ♡`, 'ok');
     });
   }, [askName, store, withErrors, print]);
@@ -242,6 +283,7 @@ export default function App() {
       const apply = (n: string) => {
         engine.stop();
         const p = live.current.session.saveAs(n, code);
+        if (code.trim() && playedCode.current === code) discoveries.record({ type: 'song' });
         print(`saved a copy as ${p.name}.beat ♡`, 'ok');
       };
       if (name) withErrors(() => apply(name));
@@ -395,6 +437,7 @@ export default function App() {
   );
 
   const showHelp = useCallback(() => {
+    discoveries.record({ type: 'guide' });
     setPanelOpen(true);
     executeCommand('help', ctxRef.current);
   }, []);
@@ -471,12 +514,14 @@ export default function App() {
       `mascotspeed  ${settings.terminalAnimationSpeed}`,
     ],
     tutorial: () => {
+      discoveries.record({ type: 'guide' });
       updateSettings({ beginnerMode: true });
       setPanelOpen(true);
       setTutorialStep(0);
       print('tutorial opened on the right. follow the steps ♡', 'ok');
     },
     help: () => {
+      discoveries.record({ type: 'guide' });
       print('commands:', 'info');
       print(`keys: ${shortcutLabel(settings.shortcuts.run)} run · ${shortcutLabel(settings.shortcuts.stop)} stop · ${shortcutLabel(settings.shortcuts.save)} save`, 'info');
     },
@@ -561,7 +606,7 @@ export default function App() {
       nextTab: () => cycleTab(1),
       previousTab: () => cycleTab(-1),
     },
-    !dialog && !paletteOpen && !settingsOpen && !pianoOpen && !samplesOpen && copyFallback === null,
+    !dialog && !paletteOpen && !settingsOpen && !pianoOpen && !soundMathOpen && !samplesOpen && !discoveriesOpen && !cloudOpen && copyFallback === null,
     settings.shortcuts,
   );
 
@@ -624,7 +669,10 @@ export default function App() {
         onSettings={() => setSettingsOpen(true)}
         onCopy={() => void copyCode()}
         onPianoRoll={() => setPianoOpen(true)}
+        onSoundMath={() => setSoundMathOpen(true)}
         onSamples={() => setSamplesOpen(true)}
+        onDiscoveries={() => setDiscoveriesOpen(true)}
+        onCloud={() => setCloudOpen(true)}
         samplesEnabled={session.project.engine === 'strudel'}
         shortcuts={settings.shortcuts}
         liveUpdate={!!engine.descriptor?.capabilities.liveUpdate}
@@ -657,11 +705,15 @@ export default function App() {
             engineId={session.project.engine}
             shortcuts={settings.shortcuts}
             step={tutorialStep}
-            onStepChange={setTutorialStep}
+            onStepChange={step => { setTutorialStep(step); discoveries.record({ type: 'guide' }); }}
             onTryCode={tryCode}
             onInsert={(code) => editorRef.current?.insertSnippet(code)}
             previewTitle={engine.state === 'blocked' || engine.state === 'error' ? null : audition.title}
-            onPreview={(title, code) => void audition.preview(title, snippetPreviewCode(code))}
+            onPreview={(title, code) => {
+              const snippet = SNIPPETS.find(s => s.label === title && s.code === code);
+              previewDiscovery.current = snippet ? { type: 'snippet', id: snippet.label } : null;
+              void audition.preview(title, snippetPreviewCode(code));
+            }}
             onStopPreview={stop}
           />
         )}
@@ -670,7 +722,8 @@ export default function App() {
         ref={terminalRef}
         audioControls={<AudioControls getOutput={engine.getAudioOutput} state={engine.state} supported={!!engine.descriptor?.capabilities.visualization}
           volume={settings.masterVolume} muted={settings.masterMuted} onVolume={masterVolume => updateSettings({ masterVolume })}
-          onMute={() => updateSettings({ masterMuted: !settings.masterMuted })} name={session.project.name} />}
+          onMute={() => updateSettings({ masterMuted: !settings.masterMuted })} name={session.project.name}
+          onRecorded={() => discoveries.record({ type: 'recording' })} onExported={() => discoveries.record({ type: 'export' })} />}
         playing={playing}
         animation={settings.terminalAnimation}
         animationSpeed={settings.terminalAnimationSpeed}
@@ -698,6 +751,10 @@ export default function App() {
         }}
       />
       {settings.crtEffects && <div className="crt-overlay" aria-hidden="true" />}
+      <DiscoveryCelebration id={discoveries.celebration} onDismiss={discoveries.dismiss} />
+      {desktopSave.error && <div role="alert" className="desktop-save-warning">Desktop save failed. Your edits are still open; export them before closing. <button className="tbtn" onClick={() => setCloudOpen(true)}>[ Details ]</button></div>}
+      {cloudOpen && <CloudPanel onClose={() => setCloudOpen(false)} />}
+      {discoveriesOpen && <DiscoveryPanel state={discoveries.state} persistent={storage.persistent && discoveries.saved} onClose={() => setDiscoveriesOpen(false)} onCelebrations={discoveries.celebrations} />}
       {paletteOpen && <CommandPalette entries={paletteEntries} onClose={() => setPaletteOpen(false)} onSelect={selectPaletteEntry} />}
       {settingsOpen && <SettingsPanel settings={settings} settingsSaved={settingsSaved && storage.persistent} onClose={() => setSettingsOpen(false)} onUpdate={patch => {
         updateSettings(patch);
@@ -705,9 +762,15 @@ export default function App() {
       }} />}
       {dialog && <Dialog key={dialog.key} spec={dialog.spec} onClose={() => setDialog(null)} />}
       {pianoOpen && <PianoRoll kv={storage.kv} persistent={storage.persistent} onClose={() => setPianoOpen(false)} onCreate={code => {
+        if (code.includes('note(')) pianoCode.current = code;
         switchProject(() => live.current.session.newFromCode('piano-roll', code, 'strudel'), () => 'piano sketch opened in a new Strudel tab. Press RUN to play ♡', true);
         setPianoOpen(false);
       }} />}
+      {soundMathOpen && <SoundMathPanel onClose={() => setSoundMathOpen(false)} previewEnabled={session.project.engine === 'strudel' && engine.available}
+        onPreview={(title, code) => { previewDiscovery.current = { type: 'math' }; void audition.preview(title, code); }} onStop={stop} onCreate={code => {
+          switchProject(() => live.current.session.newFromCode('sound-math', code, 'strudel'), () => 'sound math opened in a new Strudel tab. Press RUN to play ♡', true);
+          setSoundMathOpen(false);
+        }} />}
       {samplesOpen && <SampleManager kv={storage.kv} persistent={storage.persistent} onClose={() => setSamplesOpen(false)} onInsert={code => {
         editorRef.current?.prependSnippet(code);
         setSamplesOpen(false);

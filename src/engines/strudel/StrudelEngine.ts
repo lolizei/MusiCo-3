@@ -2,6 +2,7 @@ import type { EngineListener, EngineState, MusicEngine, RunResult, EngineDiagnos
 import { isEffectivelyEmpty, toDiagnostic } from '../diagnostics';
 import { pianoSnapshot, type PianoSnapshot } from '../../editor/piano/events';
 import { triggeredNotes, type LiveNote, type LivePianoFrame } from '../../editor/piano/live';
+import { starterSound } from '../../achievements/sounds';
 
 /**
  * The parts of the official `@strudel/web` package this adapter relies on.
@@ -53,11 +54,19 @@ export class StrudelEngine implements MusicEngine {
     // A new pattern gets a separate buffer; callbacks from an old evaluation
     // cannot contaminate it. Failed evaluation leaves the old pattern intact.
     const buffer: LiveNote[] = [];
+    const observedSounds = new Set<string>();
     this.liveNotes = buffer;
     const generation = this.stopGeneration;
     return pattern.onTrigger((hap: unknown, _now: number, cps: number, target: number) => {
       try {
         if (generation !== this.stopGeneration) return;
+        const sound = starterSound(hap);
+        if (sound && !this.resourceFailed && !this.capture?.error) {
+          if (!observedSounds.has(sound) && observedSounds.size < 64) {
+            observedSounds.add(sound);
+            this.listener?.soundTriggered?.(sound);
+          }
+        }
         const notes = triggeredNotes(hap, cps, target);
         buffer.push(...notes);
         if (buffer.length > 512) buffer.splice(0, buffer.length - 512);

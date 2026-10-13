@@ -1,5 +1,12 @@
 const { contextBridge, ipcRenderer } = require('electron');
-contextBridge.exposeInMainWorld('desktopApp', { quit: () => ipcRenderer.invoke('app:quit') });
+contextBridge.exposeInMainWorld('desktopApp', {
+  quit: () => ipcRenderer.invoke('app:quit'),
+  saves: {
+    read: () => ipcRenderer.invoke('saves:read'),
+    write: (key, value, resolve = false) => ipcRenderer.invoke('saves:write', key, value, resolve),
+    profile: (account, copyLocal) => ipcRenderer.invoke('saves:profile', account, copyLocal),
+  },
+});
 
 // The installed native bridge uses Windows Sonic Pi binaries. Keep it absent
 // on Linux until a Linux bridge has been implemented and tested.

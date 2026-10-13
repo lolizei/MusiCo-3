@@ -1,9 +1,11 @@
-import { app, BrowserWindow, dialog, net, protocol, session, ipcMain } from 'electron';
+import { app, BrowserWindow, dialog, net, protocol, session, ipcMain, shell } from 'electron';
 import path from 'node:path';
 import { pathToFileURL } from 'node:url';
 import { mkdirSync, readFileSync } from 'node:fs';
 import { assetPath, isAppAddress } from './paths.mjs';
 import { setupSonicPi } from './sonic-pi-ipc.mjs';
+import { documentationAddress, openDocumentation } from './links.mjs';
+import { setupCloud } from './cloud-ipc.mjs';
 
 const origin = 'beat://app';
 const assets = path.join(import.meta.dirname, '..', 'dist');
@@ -23,6 +25,7 @@ protocol.registerSchemesAsPrivileged([{ scheme: 'beat', privileges: {
 let window;
 let sonicPi;
 let quitting = false;
+let saves;
 const single = app.requestSingleInstanceLock();
 if (!single) app.quit();
 else {
@@ -52,14 +55,25 @@ else {
     });
     window.removeMenu();
     window.on('page-title-updated', event => event.preventDefault());
-    ipcMain.handle('app:quit', event => {
+    saves = await setupCloud(() => window, profile);
+    ipcMain.handle('app:quit', async event => {
       if (!window || event.sender !== window.webContents || event.senderFrame !== window.webContents.mainFrame || !isAppAddress(event.sender.getURL())) return false;
       // close() goes through the same unsaved-project/recording guard as X.
-      window.close();
+      await saves?.flush();
+      window?.close();
       return true;
     });
     if (process.platform === 'win32') sonicPi = setupSonicPi(() => window, profile);
-    window.webContents.setWindowOpenHandler(() => ({action:'deny'}));
+    window.webContents.setWindowOpenHandler(({ url }) => {
+      if (isAppAddress(window.webContents.getURL()) && documentationAddress(url)) {
+        void openDocumentation(url, address => shell.openExternal(address)).then(opened => {
+          if (!opened && window && !window.isDestroyed()) {
+            void dialog.showMessageBox(window, { type: 'info', title: 'Open documentation', message: 'Your browser could not be opened.', detail: `Copy this address into your browser:\n${url}`, buttons: ['OK'] }).catch(() => {});
+          }
+        });
+      }
+      return { action: 'deny' };
+    });
     window.webContents.on('will-navigate', (event, address) => { if (!isAppAddress(address)) event.preventDefault(); });
     window.webContents.on('will-attach-webview', event => event.preventDefault());
     // Electron cancels beforeunload without showing the browser's confirmation.
@@ -74,18 +88,33 @@ else {
       if (choice === 1) event.preventDefault();
     });
     window.once('ready-to-show', () => window.show());
+    let flushingClose = false, allowClose = false;
+    window.on('close', event => {
+      if (allowClose) { allowClose = false; return; }
+      event.preventDefault();
+      if (flushingClose) return;
+      flushingClose = true;
+      void saves.flush().finally(() => {
+        flushingClose = false; allowClose = true;
+        if (window && !window.isDestroyed()) window.close();
+      });
+    });
     window.on('closed', () => { window = null; });
     try { await window.loadURL(`${origin}/index.html`); }
     catch (error) {
       // Reload or window closure can supersede the initial navigation. Electron
       // rejects the old load with ERR_ABORTED; that is not a startup failure.
-      if (error.code !== 'ERR_ABORTED' && error.errno !== -3) throw error;
+      if (!quitting && window && !window.isDestroyed() && error.code !== 'ERR_ABORTED' && error.errno !== -3) throw error;
     }
   }).catch(error => { dialog.showErrorBox('MusiCo-3 could not start', error.message); app.quit(); });
-  app.on('window-all-closed', () => app.quit());
+  app.on('window-all-closed', () => {
+    // pagehide may have queued a final Discoveries/workspace write after the
+    // initial close flush. Finish accepted requests before terminating.
+    setImmediate(() => { void (saves?.flush() ?? Promise.resolve()).finally(() => app.quit()); });
+  });
   app.on('before-quit', event => {
     if (quitting || !sonicPi?.child) return;
     event.preventDefault(); quitting = true;
-    sonicPi.close().finally(() => app.quit());
+    Promise.all([saves?.flush(), sonicPi?.close()]).finally(() => app.quit());
   });
 }
