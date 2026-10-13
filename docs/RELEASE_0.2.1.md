@@ -42,11 +42,16 @@ source and manifests. Preview/upload VDFs omit SetLive and retain both depots.
 The local authentication helper verifies preview app hashes/source inclusion and
 Linux executable flags before uploading, then writes `UPLOAD_RESULT.json`.
 
-**Upload is not confirmed:** the assistant's SteamCMD runs requested a password
-and were cancelled without entering credentials. After the owner reported local
-helper success, the stage still contained no preview logs or upload receipt.
-Final non-secret terminal output has been requested. Do not treat this candidate
-as uploaded until a fresh Steam success log/build ID is verified.
+Upload confirmed on 2026-10-13: **Steam Build 25913344**, main App **5067350**.
+Windows depot 5067351 manifest **8576173867105565698**; Linux depot 5067352
+manifest **6524470382478142594**. Both contain the matching 0.2.1 app and source.
+Both preview manifests, app hashes, source inclusion and Linux executable flags
+passed before upload. Fresh SteamCMD completion logs confirm both depot uploads
+and the combined build. No SetLive field or activation command was used; branch
+activation and public release were not performed. Actual Steam installation,
+launch and Steam Cloud syncing remain unverified.
+
+Receipt: `release/steam-5067350-0.2.1-nb7_kmjl/UPLOAD_RESULT.json`.
 
 ## Owner acceptance remaining
 

@@ -99,7 +99,8 @@ file transfer between isolated profiles and verifies migration, persistence
 and conflict handling; it does not contact Steam. A fresh Linux package includes
 the current Cloud modules and starts directly. See [MINT_MIGRATION.md](MINT_MIGRATION.md).
 
-Current source version is 0.2.1 with build identification. Actual Steam transport,
+Current source version is 0.2.1 with build identification. This implementation was uploaded with Windows and Linux in Steam Build
+25913344 on 2026-10-13, without branch activation. Actual Steam Cloud transport,
 Cloud configuration/activation and Windows↔Linux round-trip acceptance remain
 unverified. No Cloud settings were changed during the Mint work.
 

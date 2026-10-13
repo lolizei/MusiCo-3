@@ -1,6 +1,50 @@
 # Steam preparation — code for music
 
-Latest verified upload: **25726762** (2026-10-05), newest checked Windows build
+## Current status — 2026-10-13
+
+Upload confirmed on 2026-10-13: **Steam Build 25913344**, main App **5067350**.
+Windows depot 5067351 manifest **8576173867105565698**; Linux depot 5067352
+manifest **6524470382478142594**. Both contain the matching 0.2.1 app and source.
+Both preview manifests, app hashes, source inclusion and Linux executable flags
+passed before upload. Fresh SteamCMD completion logs confirm both depot uploads
+and the combined build. No SetLive field or activation command was used; branch
+activation and public release were not performed. Actual Steam installation,
+launch and Steam Cloud syncing remain unverified.
+
+[0.2.1 verification and artifacts](../docs/RELEASE_0.2.1.md).
+
+## Build history — through 2026-10-06
+
+The following records describe earlier builds. Their activation instructions
+and untested statements are historical; do not activate an older build based
+solely on these notes. Current branch state has not been rechecked.
+
+Latest Linux build uploaded to Steam on 2026-10-06: **25756433**, Linux depot
+5067352 manifest **4894062022338730671**. Includes the latest Windows feature
+set (expanded guide, Sound Math, documentation links and Tab focus fixes); the
+verified Windows manifest **6022883511532472894** is retained unchanged.
+Strict build/typecheck, 173 unit tests, 59 real browser checks and 22 Linux
+archive checks passed, plus packaged policy/worklet/piano checks and Steam
+executable flags. Linux runtime/audio and the earlier Steam startup failure
+remain unverified. Branch activation is pending Steamworks sign-in; this
+upload does not release the store product or populate Playtest App 5399950.
+
+Latest verified upload: **25739262** (2026-10-06), Windows repeated Tab
+indentation/focus retention, Shift+Tab outdent, Tab completion acceptance and
+↑/↓ autocomplete selection, plus the expanded beginner
+guide (12 lessons, 10 melody starters, 80 snippets) and documentation-link fix,
+including the earlier SOUND MATH and mouse sound-design controls.
+Windows manifest **6022883511532472894**; unchanged Linux manifest
+**1803617613340275726**. Matching app/source, combined preview, executable
+permissions verified. Tested packaged app matches staging and passes 9
+autocomplete checks. 173 unit tests and 59 real production browser checks pass;
+177 prior smoke and 130 browser/130 Windows beginner checks
+passed before the link-only change. OS browser dispatch was intercepted in
+documentation tests; actual default-browser association remains manual.
+Branch activation awaits Steamworks browser sign-in. Activate Build 25739262
+on the existing test branch; no public store release was performed.
+
+Previous verified upload: **25726762** (2026-10-05), checked Windows build
 with compact live piano, evaluated note view, snippet previews and guarded
 quit/exit, plus earlier FLAC, fonts and audio-output customization.
 Windows manifest: **6606718254681447401**. Linux manifest **1803617613340275726**

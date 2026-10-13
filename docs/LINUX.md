@@ -101,6 +101,15 @@ export. Repeat from a Steam installation, including uninstall/reinstall and
 launch without a development server. Listen to the output. Direct startup and automated source checks have passed on Mint. Full packaged
 runtime, Steam installation and listening acceptance still require this checklist.
 
+Upload confirmed on 2026-10-13: **Steam Build 25913344**, main App **5067350**.
+Windows depot 5067351 manifest **8576173867105565698**; Linux depot 5067352
+manifest **6524470382478142594**. Both contain the matching 0.2.1 app and source.
+Both preview manifests, app hashes, source inclusion and Linux executable flags
+passed before upload. Fresh SteamCMD completion logs confirm both depot uploads
+and the combined build. No SetLive field or activation command was used; branch
+activation and public release were not performed. Actual Steam installation,
+launch and Steam Cloud syncing remain unverified.
+
 ## Build history
 
 Latest Linux build uploaded to Steam on 2026-10-06: **25756433**, Linux depot

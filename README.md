@@ -83,6 +83,15 @@ launch and Windows↔Linux Steam syncing remain unverified. Windows clean-machin
 acceptance, antivirus findings, release/license review and store preparation remain
 open. No public-release or branch activation is implied by a build upload.
 
+Upload confirmed on 2026-10-13: **Steam Build 25913344**, main App **5067350**.
+Windows depot 5067351 manifest **8576173867105565698**; Linux depot 5067352
+manifest **6524470382478142594**. Both contain the matching 0.2.1 app and source.
+Both preview manifests, app hashes, source inclusion and Linux executable flags
+passed before upload. Fresh SteamCMD completion logs confirm both depot uploads
+and the combined build. No SetLive field or activation command was used; branch
+activation and public release were not performed. Actual Steam installation,
+launch and Steam Cloud syncing remain unverified.
+
 ## Build history — through 2026-10-06
 
 The following records describe earlier local builds and uploads. Their pending
