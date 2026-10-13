@@ -1,5 +1,17 @@
 # Free Steam release plan
 
+Current record (2026-10-13): Windows/Linux 0.2.1 was uploaded as Steam Build
+25913344 without branch activation or public release. Mint source/package
+verification passed; listening, Steam install/launch, actual Cloud syncing and
+the security/license/store gates below remain open. See RELEASE_0.2.1.md.
+
+2026-10-06 preparation: the owner's requested interim route is a public
+**Coming Soon** store page/Community Hub plus a **limited-signup Playtest**,
+while main App 5067350 stays unreleased. See the
+[setup checklist](../steam/store-page/coming-soon-and-beta.md). The Playtest
+child App/depot IDs remain unknown; uploads to the main app do not create that
+beta. Current texts and themed EULA are drafts, not submitted metadata.
+
 Goal: distribute MusiCo-3 as free Windows audio-production software, with its
 editable source available to everyone. This is a preparation plan, not an
 approved Steam submission. Official documentation reviewed during 0.2.0 development.
@@ -93,8 +105,20 @@ seven preset themes and custom validated theme files. Optional Sonic Pi remains
 experimental pending the manual checks above. No fake audio visualizer is shown.
 
 Optional startup greeting is implemented, disabled by default and skippable
-without swallowing keyboard RUN; reduced motion bypasses it. Still to implement:
-an AnalyserNode visualizer of real Strudel output. Audio export, bundled
-offline drum library, macOS builds, Steam Cloud and Workshop are future
-work; none are claimed in the store plan. A free release does not need these
-optional Steam integrations to be useful.
+without swallowing keyboard RUN; reduced motion bypasses it. WAV recording and
+lossless FLAC export are implemented for Strudel's stereo PCM16 output. A compact
+live piano follows real note-trigger events; it is not audio transcription or
+an AnalyserNode spectrum/waveform visualizer. The latter, an offline bundled
+drum library, macOS builds and Workshop remain unimplemented. Desktop Cloud
+profiles/save handling are implemented; real Steam syncing remains unverified.
+A free release does not need these optional integrations to be useful.
+
+## Store copy and legal-text drafts
+
+The [Steam page pack](../steam/store-page/README.md), prepared 2026-10-05,
+contains English/German short descriptions and About BBCode, setup/tag/feature
+guidance, provisional requirements, support FAQs, an informational AGPL notice
+for the EULA field and a privacy draft. Publisher/contact details are
+`[[REPLACE]]` at the owner's request. Numerical hardware targets, legal drafts,
+support processing details and public-release acceptance require completion;
+these files do not establish Valve approval or legal compatibility.

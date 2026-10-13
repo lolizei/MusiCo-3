@@ -1,5 +1,58 @@
 # Manual audio checklist
 
+## Desktop save files / Steam Cloud
+
+Run `npm run test:cloud` for isolated native save/migration/conflict checks.
+It simulates transferred files; it does not verify Steam transport. Follow
+[STEAM_CLOUD.md](STEAM_CLOUD.md) for Steamworks rules and two-PC acceptance.
+
+## Editor autocomplete keys
+
+Type `set`, use ↑/↓ to select `setcpm` or `setcps`, and press Tab to insert
+the selected name. Add parentheses/arguments yourself. Try `.gai` after a
+pattern and Tab to complete `.gain`. Repeated Tab with the list closed must
+indent and retain focus; Shift+Tab outdents. Escape then Tab intentionally moves
+focus out of the editor. These behaviors are covered by
+`node tests/smoke/real.mjs` against the real production editor.
+Repeat manually in `release/tab-indent/win-unpacked/MusiCo-3.exe`.
+Packaged regression: `node tests/smoke/autocomplete.mjs PATH_TO_EXE` runs nine
+checks in an isolated desktop profile without changing the owner's live song.
+
+## Desktop documentation links
+
+Run `node tests/smoke/documentation-links.mjs release/docs-links/win-unpacked/MusiCo-3.exe`.
+The packaged test clicks all three HELP → reference links, checks keyboard
+activation, exact system-browser dispatch, blocked unapproved URLs, error
+fallback, unchanged app origin/window and renderer sandbox. It intercepts
+Electron's OS URL handler, so it does not launch real browser windows.
+Manual: click synths, notation and effects in the local desktop build and
+confirm each opens in your configured browser. Browser-profile/OS association
+behavior is not established by the intercepted test.
+
+## Sound math and genre sketches
+
+Mouse sound design: choose **Draw your own curve**, drag a shape, adjust the
+bass waveform/distortion/envelope sliders, then press Preview again. Try touch
+and the individual-point keyboard sliders. Create/save/reopen a tab and confirm
+the custom curve remains in its code. The design panel resets when closed;
+saved generated music code is portable. Listen manually; no continuous per-note
+sweep is claimed. Volume math overrides the static Bass level slider.
+
+Run `npm run test:sound-math`, or
+`node tests/smoke/sound-math.mjs PATH_TO_WINDOWS_EXE` for packaged checks.
+Unit tests compare the graph math against generated callback expressions and
+check bounded values/code generation. Browser/desktop checks measure all ten
+styles with external networking blocked, graph changes, preview preservation,
+STOP, no autoplay on new-tab creation and narrow layouts. Short output-level
+observations do not establish listening quality or a universal clipping limit.
+
+Manual: open SOUND MATH, preview each style at a comfortable master volume,
+then try filter, bass volume and pan with each curve. Compare generated code to
+the displayed formula, create/save a tab and replay it. The graph is a static
+mathematical control preview, not live audio. Bass-event onsets sample its values;
+held notes do not receive a continuous filter sweep. These are original genre
+sketches, not exact copies of the reference images' audio or commercial songs.
+
 ## Live piano keyboard
 
 Run `npm run test:live-piano` or `node tests/smoke/live-piano.mjs PATH_TO_EXE`.
@@ -210,12 +263,23 @@ described above.
 
     npm run test:beginner
 
+For the packaged Windows update:
+`node --import tsx tests/smoke/beginner.mjs release/beginner-guide/win-unpacked/MusiCo-3.exe`.
+Desktop checks use a temporary profile; they do not modify saved user music.
+
 Uses the real production build, CodeMirror and Strudel. Checks the accessible
 note table, unsaved-work protection, snippet filtering/insertion/undo, CSS cat
 frames, reduced motion and animation settings, plus 320px/390px layouts.
-Evaluates all 53 snippets with suitable source patterns for effect fragments
-and measures nonzero output/headroom for all five melody starters. Listen to
+Checks the 12-lesson picker, search/troubleshooting and expanded note lessons.
+Evaluates all 80 snippets and 11 playable tutorial lessons in the real engine,
+blocks external networking for the new offline starters, and previews the FM
+bass through the actual app without changing editor code. It measures nonzero
+output/headroom for all ten melody starters. Listen to
 the starters yourself; automated PCM measurements are not listening acceptance.
+Manual: follow the later lessons, preview new snippets, try notes with the
+included piano, and change envelope/filter values while listening. Search the
+reference for missing samples or clipping and verify its suggestions. Save and
+share generated code. These help additions are not in Steam Build 25735381.
 
 ## Sonic Pi bridge
 
@@ -345,3 +409,16 @@ Listen for the intended sound, check that editor code is unchanged, press
 or recording is unsaved: Stay must retain the app and work; save/export and
 `exit` must close it. The note view shows pattern timing over cycles 1–4, not
 an audio envelope, and may differ from later random/live-input events.
+# Discoveries acceptance
+
+Run `npm run test:discoveries` for real production-browser reward checks, with
+CodeMirror and Strudel, without reward/engine doubles. Run `npm test` for pure
+progress, persistence, validation and active-time rules.
+
+Manually open **♡ DISCOVERIES**, change theme/companion and explore HELP.
+Confirm celebrations stay quiet and do not take keyboard focus, then disable
+them and confirm progress still saves. Save and RUN a project, record/export
+audio, preview different snippets, and generate/RUN a piano-roll melody. Reload
+and check progress. Leave the app hidden or idle for two minutes: that time
+must not earn active-use rewards. Long 10/50-hour runtime acceptance is not
+claimed; thresholds are unit tested. Native Steam unlocks are not connected.

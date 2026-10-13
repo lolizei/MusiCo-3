@@ -1,0 +1,42 @@
+[h2]Ein paar Zeilen. Dein eigener Sound.[/h2]
+code for music ist ein kostenloses Musikstudio für Live Coding mit Strudel. Beginne mit einer Melodie, ändere einen Rhythmus und drücke RUN. Du kannst dein Pattern während der Wiedergabe verändern oder stoppen und etwas Neues ausprobieren.
+
+Im Retro-Terminal findest du einen Code-Editor, eine visuelle Piano Roll und eine Einstiegshilfe. Starte mit einem Beispiel und lerne mit jeder kleinen Änderung dazu.
+
+[h2]Lernen durch Musikmachen[/h2]
+[b]Demnächst:[/b] Die vollständige Steam-Veröffentlichung ist in Entwicklung. Beantrage Beta-Zugang im Playtest-Bereich, sobald die Anmeldung sichtbar ist. Plätze sind begrenzt; Zugang ist nicht garantiert. Testversionen können sich ändern. Sichere deine Projekte.
+
+[list]
+[*]Entdecke 12 Lektionen, 10 Melodie-Starter und 80 Snippets mit Erklärungen zu Noten, Akkorden, Tonleitern und Rhythmus.
+[*]Suche passende Snippets und höre sie vor dem Einfügen an.
+[*]Baue Noten, gehaltene Akkorde und Drum-Patterns in der Piano Roll und erstelle daraus Strudel-Code.
+[*]Nutze Suche und Rückgängig/Wiederholen. Pfeiltasten wählen Vorschläge; Tab fügt sie ein oder rückt Code ein.
+[/list]
+
+[h2]Sieh die Noten, die du spielst[/h2]
+Das kompakte Live-Klavier zeigt echte Strudel-Notenereignisse auf seinen Tasten. Animierte Notenbalken folgen Tonhöhen und dem gespielten Instrument. Eine separate Notenansicht zeigt den zeitlichen Aufbau deines ausgewerteten Patterns.
+
+Die Ansichten folgen deinem Musikcode. Sie wandeln keine Audioaufnahme automatisch in Noten um.
+
+[h2]Ideen behalten und Code teilen[/h2]
+Arbeite in mehreren Projekt-Tabs, speichere deine Projekte und baue eine persönliche Snippet-Sammlung auf. Teile bearbeitbare Musik über kopierten Code oder exportierte Projekt- und Bibliotheksdateien. Nimm deine Strudel-Ausgabe auf und exportiere WAV oder verlustfreies FLAC.
+
+FLAC erhält dieselbe Stereo-PCM16-Aufnahme wie WAV. Die Speicherersparnis hängt von der Musik ab. Rechte an externen Samples und übernommenem Material gelten weiterhin für deine Aufnahmen.
+
+[h2]Dein Studio, dein Stil[/h2]
+Wähle ein Theme oder gestalte eigene Farben. Importiere und exportiere Themes, ändere Tastenkürzel, wähle Schriftarten pro Bereich und suche ASCII-Begleiter für dein Terminal aus. Passe Textgröße, Animationsgeschwindigkeit und CRT-Effekte an. Die Einstellung für reduzierte Bewegung wird berücksichtigt.
+
+Regle Lautstärke und Stummschaltung, beobachte echte Ausgangspegel und wähle auf unterstützten Systemen einen Audioausgang.
+
+[h2]Deinen Sound mit Code und Maus formen[/h2]
+SOUND MATH bietet zehn eigene Genre-Skizzen, unter anderem Hardstyle, Techno, Phonk und Drum & Bass. Ändere Bass-Wellenform, Verzerrung und Hüllkurve. Wähle eine mathematische Kurve oder zeichne selbst, höre sie an und erstelle Strudel-Code. Die Grafik zeigt eine Steuerformel, kein gemessenes Audio; Werte werden am Beginn der Bassnoten abgefragt.
+
+[h2]Offline anfangen, weiter entdecken[/h2]
+Das enthaltene Klavier und die eingebauten Synths funktionieren offline. Drum-Samples und weitere Sample-Quellen benötigen beim ersten Herunterladen Internet. Eigene Sample-Loader lassen sich ohne App-Update hinzufügen und mit dem Code teilen.
+
+Unter Windows gibt es außerdem eine experimentelle Sonic-Pi-Engine. Dafür brauchst du eine separate Installation von Sonic Pi 5.0.0 und musst der Ausführung von vertrauenswürdigem Ruby-Code zustimmen. Die optionale Engine ersetzt die Wiedergabe bei neuem Code mit einer kurzen Pause.
+
+[h2]Kostenlos und Open Source[/h2]
+Die App ist kostenlos nutzbar. Ihr Anwendungscode steht unter AGPL-3.0-or-later; passender Quellcode und Drittanbieterhinweise sind in den Distributionen enthalten. Entwickler können beim Neubauen aus dem Quellcode eigene Engine-Adapter ergänzen.
+
+Die Programmoberfläche ist auf Englisch. Tastatur und Maus werden empfohlen. Projekte und Einstellungen bleiben lokal gespeichert; geteilt wird über exportierte Dateien oder kopierten Code.

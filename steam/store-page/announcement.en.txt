@@ -1,0 +1,15 @@
+TITLE: A few lines. Your own sound. Welcome to code for music.
+
+Our Coming Soon page is live. The full Steam release is still in development.
+Write Strudel patterns, create notes in the piano roll, preview snippets and
+shape bass sounds with your mouse. Explore 12 guide lessons, 10 melody starters
+and 80 snippets. Customize themes, fonts and shortcuts, watch the live piano,
+and export recordings as WAV or lossless FLAC.
+
+We especially welcome beginner feedback: what felt easy, what was confusing,
+and what stopped your first beat? Back up your projects before trying updates.
+Support and feedback: [[REPLACE]]. Wishlist the main app and join the discussion.
+Thank you for helping us make music coding easier to learn and make your own.
+
+OWNER NOTE — remove this note; add the next sentence only once requests are enabled:
+Beta access can now be requested in the Playtest section of our store page.

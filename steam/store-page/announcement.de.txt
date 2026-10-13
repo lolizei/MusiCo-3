@@ -1,0 +1,15 @@
+TITEL: Ein paar Zeilen. Dein eigener Sound. Willkommen bei code for music.
+
+Unsere Coming-Soon-Seite ist online. Die vollständige Steam-Veröffentlichung
+ist noch in Arbeit. Schreibe Strudel-Patterns, baue Noten in der Piano Roll,
+höre Snippets vor und forme Bass-Sounds mit der Maus. Entdecke 12 Lektionen,
+10 Melodie-Starter und 80 Snippets. Passe Themes, Schriften und Tastenkürzel an,
+beobachte das Live-Klavier und exportiere WAV oder verlustfreies FLAC.
+
+Besonders wichtig ist Einsteiger-Feedback: Was war einfach, was war verwirrend
+und was hat deinen ersten Beat verhindert? Sichere Projekte vor Updates.
+Support und Feedback: [[REPLACE]]. Setze die Haupt-App auf deine Wunschliste und
+diskutiere hier mit. Danke, dass du uns hilfst, Musik-Coding zugänglicher zu machen.
+
+HERAUSGEBER-NOTIZ — entfernen; nächsten Satz erst bei aktivierter Anmeldung ergänzen:
+Beta-Zugang lässt sich jetzt im Playtest-Bereich unserer Shopseite beantragen.

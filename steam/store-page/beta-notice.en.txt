@@ -1,0 +1,22 @@
+code for music — development test notice
+
+This is a test build, not the finished Steam release. Features and compatibility
+can change. Export projects/library files and recordings before updating or
+closing the app. Steam Cloud is not implemented.
+
+Begin in HELP with an example or snippet and press RUN. STOP silences playback.
+Arrow keys select suggestions; Tab inserts or indents; Shift+Tab outdents.
+Escape then Tab intentionally leaves the editor.
+
+The included piano and synths work offline; external samples normally need
+internet on first use. Preview replaces playback. Only run shared code/loaders
+you trust. Sonic Pi is an optional experimental Windows engine with a separate
+5.0.0 installation and native Ruby execution.
+
+Feedback: [[REPLACE]]. Include version, OS, engine, steps, a short original
+pattern and non-sensitive error text. Test RUN/STOP, live changes, keyboard
+editing, recovery, previews and WAV/FLAC export. Remove private paths, project
+names, tokens and other sensitive information.
+
+This notice adds no restrictions to component licenses, no NDA and no ownership
+claim over your music. See LICENSE and sample/dependency notices.

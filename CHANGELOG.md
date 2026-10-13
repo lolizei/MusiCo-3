@@ -1,6 +1,174 @@
 # Changelog
 
+## 0.2.1 development — Linux migration and build identification
+
+- Restored native Mint development dependencies; production build, 191 unit
+  tests and documented browser/audio suites passed. Packaged Linux startup,
+  Cloud file-transfer simulations and current-source archive checks passed.
+- Added a visible native-window build ID, source revision/dirty-state/snapshot
+  records, platform manifests and SHA-256 archive checksums. Matching Windows
+  and Linux packages share all 58 application files.
+- Made Windows packaging possible from Linux with the pinned Windows runtime;
+  made Linux package metadata portable and the Cloud test runner cross-platform.
+- Uploaded both depots as Steam Build 25913344 on 2026-10-13 without activation
+  or public release. Actual Steam installation, listening and Steam Cloud sync
+  remain acceptance tasks; earlier notes below describe historical artifacts.
+- Updated English/German EULA drafts for local saves and optional Cloud profiles;
+  preserved the full AGPL and owner placeholders. Drafts are not published.
+
+
 ## 0.2.0 development — Project tabs and customization
+
+- Added desktop JSON save persistence, local-save migration and account-scoped
+  profiles prepared for Steam Auto-Cloud without a Steamworks SDK dependency.
+  Added Cloud status/setup, causal conflict review/export/explicit resolution,
+  deletion tombstones, atomic queued writes and local previous-file backups.
+  Kept workspace recovery, audio files and native installation data out of Cloud.
+  Added Windows/Linux root configuration and manual acceptance checklist.
+  Steam activation/transport and Linux runtime are still unverified; not uploaded.
+  Local strict build/typecheck, 191 unit tests, 13 packaged Cloud checks,
+  16 desktop checks and browser smoke suites passed. Prepared isolated Windows
+  and Linux x64 builds. Fixed close/navigation races and final-write shutdown.
+
+- Added 16 local discovery badges for experimenting with appearance, guides,
+  songs, recordings, exports, piano roll, Sound Math, distinct starter sounds
+  and snippets, and active time. Added a responsive progress collection and
+  optional quiet celebrations without locking features or changing playback.
+  Progress persists per profile; repeated previews do not farm rewards and
+  background/idle time does not count. Strict build, 182 unit tests and existing
+  smoke suites plus 18 real-browser discovery checks pass. Steam SDK integration remains unimplemented pending
+  AGPL compatibility review; this update is not uploaded to Steam.
+
+- Steam saved the four store capsules and other library graphics. Replaced the
+  rejected library hero with abstract wave artwork without terminal frames,
+  bars, lettering or logos; render and visual check passed. Steam acceptance of
+  the replacement remains pending.
+
+- Saved six screenshots and the demo trailer in the Steamworks draft, verified
+  the screenshot requirement and actual store BETA media viewer. Prepared original
+  editable SVG branding and rendered store capsules, library graphics, transparent
+  logo and community/client icons. Checked PNG dimensions and visual layout;
+  artwork upload and Valve store review remain pending. Main app is unreleased.
+
+- Prepared six 1920×1080 screenshots and a 47.5-second H.264/AAC trailer of
+  the real packaged Windows app. An original 155 BPM A minor beat builds from
+  kick through bass, percussion and lead using incremental scripted typing.
+  Captured actual stereo output in an isolated profile; no observed clipping
+  or app errors. Checked screenshots and media decoding. Steam draft upload and
+  preview were subsequently verified; listening is still unverified.
+
+- Rebuilt Linux x64 from the latest application source and uploaded combined
+  Steam Build **25756433** on 2026-10-06. Linux manifest
+  **4894062022338730671**, Windows **6022883511532472894** unchanged.
+  Includes current guide, Sound Math and editor keyboard fixes. Strict build,
+  173 unit tests, 59 browser checks, 22 Linux archive checks, packaged
+  policy/assets and Steam executable flags passed. Matching source/licenses
+  included. Linux runtime and prior Steam startup issue still require testing;
+  branch activation pending sign-in. Main app remains unreleased.
+
+- Updated the Steam page pack for Coming Soon/community visibility with a
+  limited-signup Playtest, while the main app stays unreleased. Added current
+  English/German descriptions, setup checklist, beta/community copy and themed
+  EULA introduction with the unchanged AGPL. Retained identity/privacy
+  placeholders and unresolved acceptance items. Checked short-text lengths,
+  BBCode, external-link placement and exact full license preservation.
+  Packaged release/code-for-music-coming-soon-beta-pack.zip. No public submission.
+
+- Uploaded the Tab indentation/focus fix to Steam on 2026-10-06: Build
+  **25739262**, Windows manifest **6022883511532472894**. Staged app and editor
+  source match the tested candidate; combined SteamPipe preview passed.
+  Linux manifest **1803617613340275726** reused with zero changed files.
+  Activation awaits Steamworks browser sign-in; no public store release.
+
+- Fixed repeated Tab leaving the editor after autocomplete closes. Tab now
+  accepts suggestions or indents; Shift+Tab outdents. Escape then Tab retains
+  CodeMirror's intentional keyboard exit. Verified strict build/typecheck,
+  173 unit tests, 59 real browser checks and 9 packaged keyboard checks.
+  Local build: release/tab-indent/win-unpacked/MusiCo-3.exe. Included in Steam
+  upload 25739262, activation pending.
+
+- Uploaded Tab/arrow autocomplete to Steam on 2026-10-05: Build **25737921**,
+  Windows manifest **3526985891595231494**. Matching staged app/editor source,
+  SteamPipe preview and 7 packaged keyboard checks verified. Linux manifest
+  **1803617613340275726** reused with zero changed files. Activation awaits
+  Steamworks browser sign-in; no public store release performed.
+
+- Added Tab acceptance and explicit ↑/↓ selection bindings for editor
+  autocomplete. Keys fall back to normal cursor/focus navigation when the
+  completion list is closed. Verified strict build/typecheck, 173 unit tests
+  and 57 real production browser checks (seven autocomplete/focus regressions).
+  Packaged a separate local Windows build in release/autocomplete/win-unpacked;
+  7 packaged keyboard checks passed. Included in Steam upload 25737921,
+  activation pending; not uploaded to GitHub.
+
+- Uploaded the expanded beginner guide and desktop documentation-link fix to
+  Steam on 2026-10-05: Build **25736678**, Windows manifest
+  **8573904415321327403**. Matching staged app/source and combined SteamPipe
+  preview verified; staged Windows app passed 8 documentation-link checks.
+  Existing Linux manifest **1803617613340275726** reused with zero changed files.
+  Branch activation awaits Steamworks browser sign-in; no public store release.
+
+- Fixed HELP → reference documentation links in the desktop app. The three
+  official Strudel HTTPS pages open through the system browser; app popups and
+  external navigation remain blocked. URL validation rejects unapproved hosts,
+  paths, credentials, parameters and non-HTTPS schemes. Browser-open failure
+  shows a copyable address. No renderer shell/Node access or dependencies added.
+  Verified strict build/typecheck, 173 unit tests and 8 packaged link checks.
+  OS browser dispatch is intercepted in tests; actual browser association is
+  manual. Local fixed app: release/docs-links/win-unpacked/MusiCo-3.exe.
+
+- Expanded beginner help from 6 to 12 lessons, 5 to 10 melody starters and
+  53 to 80 snippets. Added a lesson picker, scale/chord/timing explanations,
+  searchable learning/troubleshooting references, and nine sound-design
+  function descriptions shared with autocomplete. New original snippets cover
+  offline synth drums, FM bass/bells, hardbass, piano progressions and envelopes.
+  Clarified onset-sampled filter controls and lowered the build-a-track lesson's
+  layer gains. Existing saved songs are unchanged. No new dependencies.
+  Verified strict build/typecheck, 171 unit tests, 177 existing smoke checks
+  and 130 beginner checks in both real production browser and packaged Windows
+  app. Checks include actual melody/FM output, preview/editor preservation,
+  all snippet/lesson evaluation and narrow layouts. Local Windows build:
+  release/beginner-guide/win-unpacked/MusiCo-3.exe.
+  Included in Steam upload 25736678, activation pending; listening and Linux
+  acceptance remain manual.
+
+- Uploaded Windows SOUND MATH and mouse sound-design update to Steam on
+  2026-10-05: Build **25735381**, Windows manifest 8317577427640280129.
+  Matching app/source hashes and combined SteamPipe preview verified; the
+  actual staged app passed 22 real-output sound-math checks. Existing Linux
+  manifest 1803617613340275726 reused with zero changed files. Branch activation
+  awaits Steamworks browser sign-in; no public store release performed.
+
+- Added mouse/touch-drawn repeating control curves to SOUND MATH, with 16
+  accessible point sliders and generated periodic interpolation matching the
+  graph. Added synth waveform, distortion, bass level and envelope controls.
+  Preview applies changes on request using the existing singleton engine;
+  custom settings travel in generated Strudel code. No dependencies added.
+  Verified strict production build/typecheck, 161 unit tests, 177 existing smoke
+  checks and 22 sound-math checks in both browser and packaged Windows app,
+  including real output from the drawn curve, pointer and keyboard editing.
+  Local test app: release/sound-math-draw/win-unpacked/MusiCo-3.exe.
+  Listening remains manual; now included in Steam upload 25735381, activation
+  pending. Not uploaded to GitHub.
+
+- Added SOUND MATH: ten original synth-based genre starters, five mathematical
+  control curves, bounded filter/volume/pan ranges, a matching formula graph,
+  singleton preview, copy and editable new-tab creation. All percussion is
+  synthesized for offline use. Graph is labeled as a control preview; Strudel
+  samples at note onsets, not continuously within held notes. No new dependencies,
+  arbitrary-expression evaluation, imported image/audio assets or exact song
+  recreation. Added pure curve/code tests and real-output regression checks.
+  Verified strict build/typecheck, 159 unit tests, 177 existing smoke checks,
+  18 real-browser and 18 packaged Windows sound-math checks. All ten sketches
+  produced measured output offline without full-scale samples in the short
+  observations. Listening remains manual. Local build only; no Steam/GitHub upload.
+
+- Prepared an English/German Steam page pack: short descriptions, About BBCode,
+  FAQ, provisional system requirements, survey/artwork guidance, an AGPL license
+  notice with the unchanged full license for the optional EULA field, and a
+  privacy draft reflecting local storage and actual sample-network requests.
+  Owner details use `[[REPLACE]]`. Checked text lengths, links, BBCode and license
+  integrity; hardware/legal drafts need review. No store publication performed.
 - Uploaded checked Windows compact live-piano, note-view, snippet-preview and
   guarded quit/exit build to Steam on 2026-10-05: Build **25726762**, Windows
   manifest 6606718254681447401. Matching app/source hashes, combined preview

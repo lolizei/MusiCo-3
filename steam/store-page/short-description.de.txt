@@ -1,0 +1,1 @@
+Schreib einen Beat. Drück RUN. Mach ihn zu deinem. Ein kostenloses Strudel-Musikstudio im Retro-Terminal mit Einstiegshilfe, Piano Roll, Snippet-Vorschau und Soundgestaltung per Maus. Passe dein Studio an und exportiere WAV oder verlustfreies FLAC. Vollversion demnächst.

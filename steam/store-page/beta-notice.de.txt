@@ -1,0 +1,22 @@
+code for music — Hinweise zur Testversion
+
+Dies ist eine Testversion, nicht die fertige Steam-Veröffentlichung. Funktionen
+und Kompatibilität können sich ändern. Exportiere Projekte/Bibliotheken und
+Aufnahmen vor Updates oder dem Schließen. Steam Cloud ist nicht implementiert.
+
+Starte in HELP mit einem Beispiel oder Snippet und drücke RUN. STOP beendet die
+Wiedergabe. Pfeiltasten wählen Vorschläge; Tab fügt ein oder rückt Code ein.
+Shift+Tab rückt aus. Escape und danach Tab verlässt den Editor absichtlich.
+
+Klavier und Synths funktionieren offline; externe Samples benötigen normalerweise
+beim ersten Abruf Internet. Vorschau ersetzt laufende Wiedergabe. Führe nur
+vertrauenswürdigen Code/Loader aus. Sonic Pi ist eine optionale experimentelle
+Windows-Engine mit separater Installation von 5.0.0 und nativer Ruby-Ausführung.
+
+Feedback: [[REPLACE]]. Nenne Version, Betriebssystem, Engine, Schritte, ein
+kurzes eigenes Pattern und unkritischen Fehlertext. Teste RUN/STOP, Live-Änderungen,
+Tastaturbedienung, Wiederherstellung, Vorschau und WAV/FLAC-Export. Entferne private
+Pfade, Projektnamen, Tokens und andere sensible Informationen.
+
+Dieser Hinweis beschränkt keine Lizenzrechte, enthält kein NDA und beansprucht
+kein Eigentum an deiner Musik. Beachte LICENSE sowie Sample-/Abhängigkeitshinweise.
