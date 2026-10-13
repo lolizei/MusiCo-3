@@ -7,8 +7,9 @@ export async function writeBuildManifest(release, platform, arch, archiveNames, 
   const info = JSON.parse(extractFile(asar, 'dist/build-info.json'));
   const payload = createHash('sha256');
   for (const name of listPackage(asar).filter(name => /\.[^/]+$/.test(name)).sort()) {
-    payload.update(name.replaceAll('\\', '/') + '\0');
-    payload.update(extractFile(asar, name));
+    const relative = name.replaceAll('\\', '/').replace(/^\/+/, '');
+    payload.update(relative + '\0');
+    payload.update(extractFile(asar, relative));
     payload.update('\0');
   }
   const archives = {};
