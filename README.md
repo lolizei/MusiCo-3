@@ -1,8 +1,8 @@
-# MusiCo:3 — BEAT.EXE ♡
+# MusiCo:3 | Code for Music
 
-A beginner-friendly live coding music studio with a retro terminal look, powered
-by Strudel. Write a pattern, press RUN, and change the music while it plays.
-The provisional Steam name is **code for music**.
+MusiCo:3 is a free desktop live-coding music studio for Windows and Linux, powered by Strudel. Write a pattern, press RUN, and change the music while it plays. MusiCo:3 is an independent project and is not affiliated with or endorsed by the Strudel project.
+
+The full Steam release is Coming Soon and is not released yet. Available development builds are prereleases.
 
 ## Get the app
 
