@@ -43,7 +43,7 @@ The original update passed 363 unit tests, 17 isolated browser checks and a nati
 
 [Steam](https://store.steampowered.com/app/5067350/) · [GitHub releases](https://github.com/lolizei/MusiCo-3/releases)
 
-Older GitHub release downloads can predate this source update; compare their release notes and build identity. Source builds produce a new Git/build identity and are not claimed to be byte-identical to the existing Steam packages. No main-app release, pricing or availability change is made by this GitHub update. Discord presence remains optional, off by default, and deferred for launch; it is not required for music creation.
+Download the reworked Windows/Linux packages from [v0.2.1-steam.26512254](https://github.com/lolizei/MusiCo-3/releases/tag/v0.2.1-steam.26512254). Their application files match Steam build 26512254; only the embedded source ZIP was replaced with the reviewed public source. Check SHA256SUMS.txt and PROVENANCE.json on the release. Source builds produce a new Git/build identity and are not claimed to be byte-identical to the existing Steam packages. No main-app release, pricing or availability change is made by this GitHub update. Discord presence remains optional, off by default, and deferred for launch; it is not required for music creation.
 
 ## Licensing
 
