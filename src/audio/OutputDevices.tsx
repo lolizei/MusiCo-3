@@ -1,3 +1,4 @@
+import { AppSelect } from '../ui/AppSelect';
 import { useEffect, useRef, useState } from 'react';
 
 type SelectableContext = AudioContext & { setSinkId?: (id: string) => Promise<void>; sinkId?: string };
@@ -43,11 +44,11 @@ export function OutputDevices({ context }: { context: AudioContext | null }) {
     catch { setMessage('Output selection was cancelled or unavailable.'); }
   };
   return <div className="output-device-controls">
-    <label>Audio output <select aria-label="Audio output device" value={selected} disabled={!audio?.setSinkId || busy} onChange={event => void switchTo(event.target.value)}>
+    <label>Audio output <AppSelect label="Audio output device" value={selected} disabled={!audio?.setSinkId || busy} onValueChange={value => void switchTo(value)}>
       <option value="">System default</option>
       {devices.map((device, index) => <option key={device.deviceId} value={device.deviceId}>{device.label || `Output ${index + 1}`}</option>)}
       {selected && !devices.some(device => device.deviceId === selected) && <option value={selected}>Selected output (not in current list)</option>}
-    </select></label>
+    </AppSelect></label>
     <button className="tbtn" disabled={!audio?.setSinkId || busy} onClick={() => void refresh()}>Refresh outputs</button>
     {media?.selectAudioOutput && <button className="tbtn" disabled={!audio?.setSinkId || busy} onClick={() => void choose()}>Choose output…</button>}
     {!context ? <span className="hint">Run music to connect output selection.</span> : !audio?.setSinkId ? <span className="hint">Output selection is unsupported here; use your system audio settings.</span> : <span className="hint">Selection lasts for this session. No microphone access is needed.</span>}

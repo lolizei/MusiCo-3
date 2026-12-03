@@ -1,0 +1,11 @@
+import {chromium} from '@playwright/test';import {preview} from 'vite';import assert from 'node:assert/strict';import {installOutputMeter} from './audio-probe.mjs';
+const server=await preview({preview:{host:'127.0.0.1',port:4221,strictPort:true}});const browser=await chromium.launch();
+try{
+ const page=await browser.newPage();await page.addInitScript(installOutputMeter);await page.route('https://**/*',r=>r.request().url().endsWith('strudel.json')?r.fulfill({json:{}}):r.abort());await page.goto('http://127.0.0.1:4221');await page.getByTestId('engine-state').filter({hasText:'ready'}).waitFor({timeout:60000});
+ const editor=page.locator('.cm-content');await editor.fill('note("c3").s("sine").gain(.05).sustain(.8)');await editor.press('Control+s');await page.getByTestId('dialog-input').fill('boost fixture');await page.keyboard.press('Enter');await page.getByTestId('btn-run').click();await page.waitForFunction(()=>window.__levels.nonzero>0);
+ async function level(){await page.evaluate(()=>{window.__levels={peak:0,readings:0,nonzero:0,clipped:0};});await page.waitForTimeout(1600);return page.evaluate(()=>window.__levels.peak);}
+ const original=await level();await page.getByLabel('Master boost',{exact:true}).fill('6');await page.waitForTimeout(300);const boosted=await level();assert.ok(boosted/original>1.8&&boosted/original<2.2,JSON.stringify({original,boosted}));
+ await page.getByTestId('audio-mute').click();await page.waitForTimeout(500);assert.ok(await level()<.0001);await page.getByTestId('audio-mute').click();assert.ok(await level()>original*1.8);
+ await page.getByTestId('btn-settings').click();assert.equal(await page.getByLabel('Settings master boost',{exact:true}).inputValue(),'6');await page.getByLabel('Text editor only mode',{exact:true}).check();await page.getByLabel('Settings master boost',{exact:true}).fill('3');await page.keyboard.press('Escape');await editor.press('Control+.');await page.reload();await page.getByTestId('engine-state').filter({hasText:'ready'}).waitFor();await page.getByTestId('btn-settings').click();assert.equal(await page.getByLabel('Settings master boost',{exact:true}).inputValue(),'3');
+ console.log('PASS master boost: +6dB doubles measured amplitude, mute/unmute, editor-only Settings control and saved restart without autoplay.');
+}finally{await browser.close();await server.close();}

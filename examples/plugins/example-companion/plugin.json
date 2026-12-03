@@ -1,0 +1,11 @@
+{
+  "id": "io.github.lolizei.example-companion",
+  "name": "Example: tiny ghost companion",
+  "version": "1.0.0",
+  "apiVersion": "1.0",
+  "kinds": ["companion"],
+  "capabilities": [],
+  "author": "MusiCo:3 Next examples",
+  "license": "AGPL-3.0-or-later",
+  "description": "A four-frame ASCII ghost that floats while music plays."
+}

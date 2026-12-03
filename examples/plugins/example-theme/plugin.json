@@ -1,0 +1,11 @@
+{
+  "id": "io.github.lolizei.example-theme",
+  "name": "Example: Phosphor Blue theme",
+  "version": "1.0.0",
+  "apiVersion": "1.0",
+  "kinds": ["theme"],
+  "capabilities": [],
+  "author": "MusiCo:3 Next examples",
+  "license": "AGPL-3.0-or-later",
+  "description": "A blue phosphor CRT palette. Every text color meets WCAG AA on both backgrounds."
+}

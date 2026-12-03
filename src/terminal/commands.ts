@@ -6,6 +6,10 @@
 import { closestName } from '../engines/explain';
 import { SETTING_KEYS } from '../settings/settings';
 import { TERMINAL_ANIMATIONS, ANIMATION_SPEEDS } from './animations';
+import type { CommandApi, CommandContribution } from '../plugin-api';
+import { ContributionRegistry } from '../plugins/registry';
+import { pluginHost, type PluginRecord } from '../plugins/host';
+import { coreCommandsPlugin } from '../plugins/builtin/core-commands';
 
 export type LineKind = 'out' | 'ok' | 'info' | 'warn' | 'error' | 'echo' | 'art';
 
@@ -36,8 +40,11 @@ export interface CommandContext {
   customize(): void;
   copyCode(): void;
   pianoRoll(): void;
+  pluginManager(): void;
   sampleManager(): void;
   quit(): void;
+  /** Current editor text, for plugin commands with the editor-read capability. */
+  editorText?(): string;
 }
 
 export interface CommandDef {
@@ -46,17 +53,20 @@ export interface CommandDef {
   usage: string;
   summary: string;
   run(args: string[], ctx: CommandContext): void;
+  /** Plugin that contributed it; absent for built-ins. */
+  plugin?: string;
 }
 
 const rest = (args: string[]) => (args.length ? args.join(' ') : undefined);
 
-export const COMMANDS: CommandDef[] = [
+const CORE_COMMANDS: CommandDef[] = [
   { name: 'quit', aliases: ['exit'], usage: 'quit (or exit)', summary: 'close the desktop app (warns about unsaved work)', run: (_a, c) => c.quit() },
   { name: 'samples', aliases: ['sounds'], usage: 'samples', summary: 'manage and share Strudel sample sources', run: (_a, c) => c.sampleManager() },
   { name: 'customize', usage: 'customize', summary: 'open appearance and keyboard settings', run: (_a, c) => c.customize() },
   { name: 'help', aliases: ['?', 'cmd'], usage: 'help (or cmd)', summary: 'list commands and shortcuts', run: (_a, c) => printHelp(c) },
   { name: 'copy', aliases: ['copycode'], usage: 'copy', summary: 'copy the current editor code', run: (_a, c) => c.copyCode() },
   { name: 'pianoroll', aliases: ['roll'], usage: 'pianoroll', summary: 'build notes and drums in a visual Strudel sketch', run: (_a, c) => c.pianoRoll() },
+  { name: 'pluginmanager', aliases: ['pm'], usage: 'pluginmanager (or pm)', summary: 'open the Plugin Manager tab; opening it switches nothing on', run: (_a, c) => c.pluginManager() },
   { name: 'clear', aliases: ['cls'], usage: 'clear', summary: 'clear this terminal', run: (_a, c) => c.clear() },
   { name: 'play', aliases: ['run'], usage: 'play', summary: 'run the code in the editor', run: (_a, c) => c.run() },
   { name: 'stop', aliases: ['hush'], usage: 'stop', summary: 'stop all sound', run: (_a, c) => c.stop() },
@@ -84,7 +94,7 @@ export const COMMANDS: CommandDef[] = [
   },
   { name: 'open', usage: 'open [number|name]', summary: 'open a saved project', run: (a, c) => c.open(rest(a)) },
   { name: 'delete', aliases: ['rm'], usage: 'delete <number|name>', summary: 'delete a saved project (asks first)', run: (a, c) => c.remove(rest(a)) },
-  { name: 'export', usage: 'export', summary: 'download this project as a file', run: (_a, c) => c.exportProject() },
+  { name: 'export', usage: 'export', summary: 'download editable project JSON (not recorded WAV/FLAC audio)', run: (_a, c) => c.exportProject() },
   { name: 'import', usage: 'import', summary: 'load a project file from your computer', run: (_a, c) => c.importProject() },
   {
     name: 'examples',
@@ -138,13 +148,72 @@ export const COMMANDS: CommandDef[] = [
     },
   },
   { name: 'tutorial', usage: 'tutorial', summary: 'start the beginner tutorial', run: (_a, c) => c.tutorial() },
+  {
+    name: 'plugins',
+    usage: 'plugins [id]',
+    summary: 'list installed plugins, or show one (switch them in the Plugin Manager)',
+    run: (a, c) => {
+      const records = pluginHost.list();
+      if (a[0]) {
+        const r = records.find(p => p.manifest.id === a[0] || p.manifest.name.toLowerCase() === rest(a)!.toLowerCase());
+        if (!r) return c.print(`no plugin "${rest(a)}". type plugins to see the list`, 'warn');
+        c.print(`${r.manifest.name}  ${r.manifest.id}  v${r.manifest.version}  (${r.state}${r.builtin ? ', built-in' : ''}${r.manifest.experimental ? ', experimental' : ''})`);
+        if (r.manifest.description) c.print(`  ${r.manifest.description}`, 'info');
+        for (const [field, ids] of Object.entries(r.contributes)) c.print(`  ${field}: ${ids!.join(', ')}`);
+        if (r.error) c.print(`  last error: ${r.error}`, 'error');
+        return;
+      }
+      for (const r of records) c.print(`${r.state === 'active' ? ' on ' : r.state === 'failed' ? 'ERR ' : 'off '} ${r.manifest.id.padEnd(40)} ${r.manifest.name}`, r.state === 'failed' ? 'error' : r.state === 'active' ? 'out' : 'info');
+      c.print('details: plugins <id>   ·   switch on/off: PLUGIN MANAGER (pluginmanager) or SETTINGS → Plugins', 'info');
+    },
+  },
 ];
 
+/** Live command list (built-ins first); a plugin kind like themes or views. */
+export const COMMANDS: CommandDef[] = [];
+export const commandRegistry = new ContributionRegistry<CommandDef>('command', command => command.name, COMMANDS);
 const BY_NAME = new Map<string, CommandDef>();
-for (const cmd of COMMANDS) {
-  BY_NAME.set(cmd.name, cmd);
-  cmd.aliases?.forEach((a) => BY_NAME.set(a, cmd));
+commandRegistry.subscribe(() => {
+  BY_NAME.clear();
+  for (const cmd of COMMANDS) {
+    BY_NAME.set(cmd.name, cmd);
+    cmd.aliases?.forEach((a) => BY_NAME.set(a, cmd));
+  }
+});
+
+const WORD = /^[a-z][a-z0-9-]{0,23}$/;
+const line = (value: unknown, max: number) => typeof value === 'string' && value.trim().length > 0 && value.length <= max && !/[\u0000-\u001f]/.test(value);
+/**
+ * Plugin commands get a narrow CommandApi (print, and editor text only with
+ * the editor-read capability), never the app's internal command context.
+ */
+export function validateCommandContribution(value: unknown, plugin?: Pick<PluginRecord, 'builtin' | 'manifest'>): CommandDef {
+  const command = value as Partial<CommandContribution> | null;
+  if (!command || typeof command !== 'object') throw new Error('A command must be an object.');
+  const names = [command.name, ...(command.aliases ?? [])];
+  // Built-ins keep historic aliases such as "?".
+  if (!plugin?.builtin) for (const name of names) if (typeof name !== 'string' || !WORD.test(name)) throw new Error('Command names and aliases are lowercase words (letters, digits, hyphens), at most 24 characters.');
+  for (const name of names) if (BY_NAME.has(name as string)) throw new Error(`Command "${name}" already exists.`);
+  if (!line(command.usage, 60) || !line(command.summary, 120)) throw new Error('Commands need a usage (≤60) and summary (≤120 characters).');
+  if (typeof command.run !== 'function') throw new Error('Commands need run(args, api).');
+  if (plugin?.builtin) return command as unknown as CommandDef;
+  const pluginId = plugin?.manifest.id ?? 'plugin', run = command.run, readsEditor = plugin?.manifest.capabilities.includes('editor-read') === true;
+  return {
+    name: command.name!, aliases: command.aliases ? [...command.aliases] : undefined, usage: command.usage!, summary: command.summary!, plugin: pluginId,
+    run: (args, ctx) => {
+      const api: CommandApi = { print: (text, kind) => ctx.print(String(text).slice(0, 2000), kind ?? 'out') };
+      if (readsEditor) api.editorText = () => ctx.editorText?.() ?? '';
+      try { run([...args], api); }
+      catch (error) {
+        ctx.print(`${command.name} failed (plugin ${pluginId}): ${error instanceof Error ? error.message : String(error)}`, 'error');
+        pluginHost.issues.push({ plugin: pluginId, message: `command ${command.name} threw` });
+      }
+    },
+  };
 }
+
+pluginHost.defineKind({ kind: 'command', field: 'commands', registry: commandRegistry, prepare: validateCommandContribution });
+pluginHost.install(coreCommandsPlugin(CORE_COMMANDS), { builtin: true });
 
 function printHelp(c: CommandContext): void {
   c.help();

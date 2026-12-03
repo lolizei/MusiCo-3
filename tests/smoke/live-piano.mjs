@@ -27,7 +27,8 @@ try {
   const editor = page.locator('.cm-content');
   const active = () => page.locator('.live-key[data-active="true"]');
   await ready(); await page.emulateMedia({ reducedMotion: 'no-preference' });
-  await page.getByTestId('btn-live-piano').click();
+  if(await page.getByRole('button',{name:'[show playback]',exact:true}).count()) await page.getByRole('button',{name:'[show playback]',exact:true}).click();
+  await page.getByLabel('Playback view',{exact:true}).selectOption('piano');
   check('no notes are invented before RUN', await active().count() === 0);
   check('piano is compact and fits its panel', await page.locator('.live-piano svg').evaluate(el => el.getBoundingClientRect().width <= 520 && el.getBoundingClientRect().width <= el.parentElement.clientWidth));
   // Offline bundled piano, chord then rest. Deliberately make the chord last one second.

@@ -1,5 +1,9 @@
 # Customize MusiCo-3
 
+Current source guide, updated 17 October 2026. Installed builds may predate these
+features; compare the visible build ID with your package manifest.
+For trusted source extensions see [DEVELOPER_CUSTOMIZATION.md](DEVELOPER_CUSTOMIZATION.md).
+
 ## Inside the app
 
 PIANO ROLL opens a separate saved one-bar sketch. Choose tempo, octave, synth
@@ -17,12 +21,24 @@ apply immediately and persist in your profile; a warning appears if storage
 is blocked/full. The animation setting and reduced-motion preference control
 our CSS guide cat.
 
-Under Terminal companion, choose Dancing cat, Headphone bunny, Tiny robot,
-Twinkling stars or None, with slow/normal/fast speed. A preview shows your
-choice. The companion appears beside the terminal log while an engine reports
-playback, and disappears on STOP. Colors follow your theme. Animations off or
-reduced motion shows a still frame. This is decoration, not a sound meter.
-Your choice and speed persist in this browser/desktop profile.
+Under Terminal companion, choose a registered preset, including cat, bunny,
+robot, stars, garden, quiet or None. Size, placement, palette and theme color are
+configurable. Optional audio-energy movement is a visual effect, not a calibrated
+meter. Animation off/reduced motion stops reactivity. Companions follow playback
+and disappear on STOP.
+
+Workspace presets (Beginner, Focus, Performance) change layout without changing
+music, volume or themes. Editor-only mode preserves the normal layout; its optional
+Playback, highlights, inline visuals and two companions have separate settings.
+Inline scopes/piano rolls begin collapsed and only show their expression, while
+Playback shows master analysis, Note Timeline or Live Piano. Piano Roll composes
+notes; it is not the live display. Inline sliders change explicit source values
+without RUN; arbitrary edits invalidate controls until the next RUN.
+
+Toolbar actions can be on the toolbar, in More, or hidden. Hidden actions do not
+reappear in More. More retains ordering and explains Learn/Create/Workspace;
+customization remains reachable. Playback's palette toggle acts on the current
+layout. Reset layout restores defaults without touching saved music.
 
 Choose one of seven presets: Midnight Terminal, Matrix Green, Amber CRT,
 Vaporwave Dreams, Sakura Terminal, Cyberpunk Pink or Classic CMD. Expand
@@ -74,8 +90,11 @@ Unsupported engines remain unavailable. Deletion asks for a second click and
 does not change open project code. A storage warning means export is needed
 before closing; unreadable stored libraries are preserved rather than overwritten.
 
-The guide's X was removed. Use the beginner/advanced button to hide/show it,
-or HELP/F1 to open it; these actions now share the same preference.
+Toggle the learning panel through the command palette or Settings; HELP/F1
+reopens it. The header has no × button. This does not
+change beginner error explanations. Settings → Workspace also controls panel
+visibility. The beginner/advanced mode action intentionally changes both the
+explanation mode and its suggested panel visibility.
 
 ## Developer engine extensions
 
@@ -139,3 +158,46 @@ HTTPS or GitHub sample maps without rebuilding the app. Insert the loader above
 your song and share the whole code with credits. See [SAMPLES.md](SAMPLES.md)
 and [SAMPLE_LICENSES.md](SAMPLE_LICENSES.md). Engine adapters still require a
 trusted developer integration and rebuild; sample sources do not install engines.
+
+## Optional startup logo
+
+Enable **Welcome animation on next launch (skippable)** in Settings. The
+**MusiCo:3 startup animation** group chooses scrambled characters or quiet reveal,
+duration and logo glow. It follows your theme colors, is silent, and shows a
+decorative welcome progress bar rather than engine loading progress. Any key or
+click skips it; the Skip button also works. Animation off, Reduce motion and
+editor-only mode bypass it. Existing on/off choices are preserved. Options apply
+on next launch; this source change does not update installed Steam builds.
+
+The startup logo also adapts the `:3` → `;3` double wink and sweeping colors from
+the owner's privacy.html artwork. **Startup logo wink** toggles the face effect;
+**Startup colors** selects current theme, amber/cream or ink blue/violet. These
+are local render options in the existing profile settings, not privacy-page
+content or website scripts. Reduced motion/animations off still bypass startup.
+
+## MusiCo website mascot
+
+Choose **MusiCo website mascot** under Settings → Terminal companion → ASCII
+animation. The main website's headphone-cat starts the sequence; all supplied
+ear/eye/mouth/cheek/accessory parts are available to the automatic look generator.
+It blinks, bobs and scrambles into a new appearance about every 20 seconds at
+Normal speed. Existing speed/size/color/palette and audio-reactivity settings
+apply. Motion off/reduced motion uses a still frame. None hides it.
+It is also available as the bottom-left editor-only companion. The appearance
+selection persists; the temporary generated look restarts on mount.
+
+Editor-only companions reserve their full footer height, including the taller
+website mascot. **Left animation speed** under the editor-only options controls
+only the bottom-left companion; **Follow main speed** preserves previous behavior.
+Slow/normal/fast overrides persist without changing the main companion's speed.
+
+## Louder playback / master boost
+
+The audio toolbar has **Boost**, from 0 to +12 dB, separate from Volume. Settings
+also has **Master boost**, including when the toolbar is hidden in editor-only
+mode. 0 dB preserves the previous output level; +6 dB is about twice the signal
+amplitude, not a claim of twice the perceived loudness. Boost affects playback
+and future WAV/FLAC recordings through the existing master gain; it does not
+modify code or recordings already captured. Mute still silences the output.
+If the output meter reports CLIP, reduce boost, volume or layer gains. This is
+a gain control, not a limiter or automatic loudness normalization.

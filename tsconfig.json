@@ -4,6 +4,7 @@
     "lib": ["ES2022", "DOM", "DOM.Iterable"],
     "module": "ESNext",
     "moduleResolution": "Bundler",
+    "resolveJsonModule": true,
     "jsx": "react-jsx",
     "strict": true,
     "noUnusedLocals": true,
@@ -13,7 +14,8 @@
     "skipLibCheck": true,
     "noEmit": true,
     "allowImportingTsExtensions": false,
-    "types": ["node"]
+    "types": ["node"],
+    "paths": { "@musico/plugin-api": ["./src/plugin-api/index.ts"] }
   },
-  "include": ["src", "tests/unit", "build", "vite.config.ts"]
+  "include": ["src", "tests/unit", "build", "vite.config.ts", "examples", "scripts/validate-plugins.ts"]
 }

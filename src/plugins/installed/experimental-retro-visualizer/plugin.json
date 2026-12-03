@@ -1,0 +1,12 @@
+{
+  "id": "io.github.lolizei.experimental.retro-visualizer",
+  "name": "Retro bars visualizer",
+  "version": "0.1.0",
+  "apiVersion": "1.1",
+  "kinds": ["view"],
+  "capabilities": ["audio-analysis"],
+  "author": "MusiCo:3 Next experiments",
+  "license": "AGPL-3.0-or-later",
+  "description": "Terminal-style spectrum bars with peak dots. Adjustable intensity, fall speed and character set. Off until you switch it on.",
+  "experimental": true
+}

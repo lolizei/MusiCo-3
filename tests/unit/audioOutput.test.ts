@@ -3,7 +3,7 @@ import assert from 'node:assert/strict';
 import { volumeGain, peakLevel, wavHeader } from '../../src/audio/wav';
 import { DEFAULT_SETTINGS, sanitizeSettings, saveSettings, loadSettings } from '../../src/settings/settings';
 import { createMemoryStore } from '../../src/projects/store';
-test('master volume cannot amplify above unity and mute retains chosen volume', () => {
+test('master volume without boost cannot amplify above unity and mute retains chosen volume', () => {
   assert.equal(volumeGain(80, false), .8); assert.equal(volumeGain(80, true), 0);
   assert.equal(volumeGain(999, false), 1); assert.equal(volumeGain(-1, false), 0);
   assert.equal(volumeGain(NaN, false), .8);
@@ -26,4 +26,10 @@ test('volume and mute persist safely; old settings default to 80%', () => {
   assert.equal(sanitizeSettings({ masterMuted: 'yes' }).masterMuted, false);
   const kv = createMemoryStore(); saveSettings(kv, { ...DEFAULT_SETTINGS, masterVolume: 25, masterMuted: true });
   assert.equal(loadSettings(kv).masterVolume, 25); assert.equal(loadSettings(kv).masterMuted, true);
+});
+
+test('master boost increases amplitude in dB while preserving mute and the default output',()=>{
+ assert.equal(volumeGain(80,false,0),.8);assert.ok(Math.abs(volumeGain(100,false,6)-1.9952623149688795)<1e-12);
+ assert.equal(volumeGain(100,true,12),0);assert.equal(volumeGain(0,false,12),0);
+ assert.equal(volumeGain(100,false,999),volumeGain(100,false,12));assert.equal(volumeGain(100,false,NaN),1);
 });

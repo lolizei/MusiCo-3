@@ -21,7 +21,8 @@ try {
   await page.getByTestId('mode-toggle').click();
   check('one click reopens beginner guide', await page.getByRole('tab', { name: 'guide', exact: true }).isVisible());
   await page.getByTestId('mode-toggle').click(); await page.keyboard.press('F1');
-  check('HELP and top toggle share the same state', await page.getByTestId('mode-toggle').getAttribute('aria-pressed') === 'true');
+  await page.getByRole('complementary', { name: 'Beginner help' }).waitFor();
+  check('HELP opens the guide without changing advanced error mode', await page.getByTestId('mode-toggle').getAttribute('aria-pressed') === 'false');
   await library();
   const melody = '$: note("c4 e4 g4").s("triangle").gain(0.1)';
   await page.getByLabel('Starter name').fill('My gentle melody'); await page.getByLabel('Starter code').fill(melody);

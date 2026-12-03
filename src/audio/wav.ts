@@ -14,6 +14,7 @@ export function peakLevel(samples: Float32Array): number {
   for (const sample of samples) if (Number.isFinite(sample)) peak = Math.max(peak, Math.abs(sample));
   return peak;
 }
-export function volumeGain(volume: number, muted: boolean): number {
-  return muted ? 0 : Math.min(100, Math.max(0, Number.isFinite(volume) ? volume : 80)) / 100;
+export function volumeGain(volume: number, muted: boolean, boostDb = 0): number {
+  const boost = Math.max(0,Math.min(12,Number.isFinite(boostDb)?boostDb:0));
+  return muted ? 0 : Math.min(100, Math.max(0, Number.isFinite(volume) ? volume : 80)) / 100 * 10 ** (boost/20);
 }

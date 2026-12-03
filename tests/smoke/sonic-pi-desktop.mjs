@@ -1,3 +1,4 @@
+import {selectControl} from './select-control.mjs';
 import { _electron as electron } from '@playwright/test';
 import assert from 'node:assert/strict';
 import { mkdtemp, readdir, mkdir } from 'node:fs/promises';
@@ -22,7 +23,7 @@ try {
   await state.filter({ hasText: 'ready' }).waitFor({ timeout: 60000 });
   check('bridge exposes only its narrow API', await page.evaluate(() => Object.keys(window.sonicPi).sort().join(',') === 'connect,onEvent,run,stop'));
   check('unconnected bridge cannot execute Ruby', await page.evaluate(async () => !(await window.sonicPi.run('play :c4')).ok));
-  await page.getByTestId('engine-select').selectOption('sonic-pi');
+  await selectControl(page,'Music engine','Sonic Pi');
   await state.filter({ hasText: 'unavailable' }).waitFor();
   check('Sonic Pi creates a Ruby project', (await editor.textContent()).includes('live_loop :melody'));
   check('guide offers Ruby snippets', (await page.locator('.side-panel').innerText()).includes('Sonic Pi ♡ Ruby music'));
@@ -49,14 +50,14 @@ try {
   check('rapid updates recover without runtime errors', (await state.innerText()).includes('playing') && !(await page.getByTestId('terminal-log').innerText()).includes('No Sonic Pi job acknowledgement'));
   await editor.press('Control+s'); await page.getByTestId('dialog-input').fill('ruby-test'); await page.getByTestId('dialog-confirm').click();
   check('saved Ruby project records its engine', await page.evaluate(() => JSON.parse(localStorage.getItem('beatexe.projects.v1')).some(p => p.name === 'ruby-test' && p.engine === 'sonic-pi')));
-  await page.getByTestId('engine-select').selectOption('strudel');
+  await selectControl(page,'Music engine','Strudel');
   await state.filter({ hasText: 'ready' }).waitFor();
   check('switching back creates a Strudel project', (await editor.textContent()).includes('$:'));
   await editor.press('Control+Enter'); await state.filter({ hasText: 'playing' }).waitFor();
   check('Strudel still runs after Sonic Pi', (await state.innerText()).includes('playing'));
   await editor.press('Control+.'); await state.filter({ hasText: 'ready' }).waitFor();
   await mkdir('tests/smoke/artifacts', { recursive: true });
-  await page.getByTestId('engine-select').selectOption('sonic-pi');
+  await selectControl(page,'Music engine','Sonic Pi');
   await page.screenshot({ path: 'tests/smoke/artifacts/sonic-pi-desktop.png' });
   check('no renderer errors', errors.length === 0);
   await app.close(); app = null;

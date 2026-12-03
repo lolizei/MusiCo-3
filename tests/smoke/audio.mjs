@@ -51,7 +51,7 @@ try {
   await blocked.waitForTimeout(6500);
   const text = await blockedLog.innerText();
   check('blocked sample explanation appears once across multiple cycles', before===1 && (text.match(/A sample could not be downloaded or decoded/g)?.length ?? 0)===1);
-  check('blocked sample guidance explains access and cache recovery', text.includes('connection') && text.includes('reload') && !text.includes('Check your brackets'));
+  check('blocked sample guidance explains access and cache recovery', text.includes('connection') && /reload/i.test(text) && !text.includes('Check your brackets') && await blocked.getByRole('button', { name: '[Reload sound setup]', exact: true }).isVisible());
   await blocked.locator('.cm-content').fill('$: note("c3 e3").s("sine")');
   await blocked.getByTestId('btn-run').click();
   await blockedState.filter({hasText:'playing'}).waitFor();

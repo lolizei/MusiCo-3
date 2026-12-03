@@ -1,0 +1,11 @@
+{
+  "id": "musico.core-commands",
+  "name": "Built-in terminal commands",
+  "version": "1.0.0",
+  "apiVersion": "1.0",
+  "kinds": ["command"],
+  "capabilities": ["editor-read"],
+  "author": "lolizei",
+  "license": "AGPL-3.0-or-later",
+  "description": "help, play, stop, save, open, export, theme, set and the other shipped terminal commands."
+}

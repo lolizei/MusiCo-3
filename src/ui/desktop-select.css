@@ -1,0 +1,9 @@
+.desktop-select { display:inline-flex; align-items:center; justify-content:space-between; gap:12px; min-width:0; max-width:100%; padding:4px 7px; font:inherit; color:var(--accent); background:var(--bg-raised); border:1px solid var(--border); text-align:left; cursor:pointer; -webkit-app-region:no-drag; }
+.desktop-select:focus-visible { outline:2px solid var(--highlight); outline-offset:2px; }
+.reference-search .desktop-select { width:100%; }
+.desktop-select-menu { position:fixed; z-index:100; box-sizing:border-box; overflow:auto; overscroll-behavior:contain; padding:4px; color:var(--fg); background:var(--bg-raised); border:1px solid var(--accent); box-shadow:0 8px 25px #0008; font:12px/1.5 var(--font-mono); text-shadow:none; }
+.desktop-select-menu button { display:block; width:100%; padding:7px 9px; border:0; background:transparent; color:var(--fg); text-align:left; font:inherit; cursor:pointer; }
+.desktop-select-menu button.is-active, .desktop-select-menu button:hover { color:var(--accent); background:var(--selection); }
+.desktop-select-menu button[aria-selected=true] { box-shadow:inset 2px 0 var(--accent); font-weight:bold; }
+.desktop-select-menu button:disabled { opacity:.5; cursor:default; }
+.desktop-select-group { padding:5px 9px; color:var(--fg-muted); border-bottom:1px dashed var(--border); }

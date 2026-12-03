@@ -1,6 +1,20 @@
 const { contextBridge, ipcRenderer } = require('electron');
 contextBridge.exposeInMainWorld('desktopApp', {
+  onVisibility: listener => {
+    const receive = (_event, visible) => { if (typeof visible === 'boolean') listener(visible); };
+    ipcRenderer.on('interface:visibility', receive);
+    ipcRenderer.send('interface:visibility-ready');
+    return () => ipcRenderer.removeListener('interface:visibility', receive);
+  },
+  discord: {
+    status: () => ipcRenderer.invoke('discord:status'),
+    enable: value => ipcRenderer.invoke('discord:enable', value),
+    activity: value => ipcRenderer.invoke('discord:activity', value),
+    onStatus: listener => { const receive = (_event, status) => listener(status); ipcRenderer.on('discord:status', receive); return () => ipcRenderer.removeListener('discord:status', receive); },
+  },
+  diagnostics: () => ipcRenderer.invoke('app:diagnostics'),
   quit: () => ipcRenderer.invoke('app:quit'),
+  achievements: { sync: () => ipcRenderer.invoke('achievements:sync') },
   saves: {
     read: () => ipcRenderer.invoke('saves:read'),
     write: (key, value, resolve = false) => ipcRenderer.invoke('saves:write', key, value, resolve),

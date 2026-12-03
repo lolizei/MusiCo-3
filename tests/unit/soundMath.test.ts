@@ -63,3 +63,27 @@ test('all ten genre starters generate one bounded offline Strudel stack', () => 
   const code = generateMathCode({ ...initialMath(), genre: 'bad"code', curve: 'bad' as never, target: '__proto__' as never });
   assert.ok(!code.includes('bad"code') && !code.includes('__proto__'));
 });
+test('bass events mirror the styles\' sequences, so graph dots sit where notes read the curve', async () => {
+  const { bassEvents } = await import('../../src/editor/soundMath/model');
+  assert.deepEqual(bassEvents('c2 ~ eb2 ~').map(e => e.begin), [0, 0.5]);
+  assert.deepEqual(bassEvents('c2*4').map(e => [e.begin, e.end]), [[0, 0.25], [0.25, 0.5], [0.5, 0.75], [0.75, 1]]);
+  for (const g of GENRES) {
+    const events = bassEvents(g.bass);
+    assert.ok(events.length > 0 && events.every(e => e.begin >= 0 && e.end <= 1 && e.end > e.begin), g.id);
+  }
+});
+test('explanations describe the real range and warn when the curve outruns the notes', async () => {
+  const { describeMath, RECIPES, RATE_CHOICES, rateLabel } = await import('../../src/editor/soundMath/model');
+  const d = describeMath({ ...initialMath(), genre: 'darksynth', curve: 'sine', rate: 2, target: 'filter', low: 150, high: 1800 });
+  assert.match(d.movement, /150 Hz/); assert.match(d.movement, /1800 Hz/); assert.match(d.hear, /wobble/i); assert.equal(d.warning, undefined);
+  assert.ok(describeMath({ ...initialMath(), genre: 'reggaeton', rate: 8 }).warning);
+  assert.match(describeMath({ ...initialMath(), genre: 'dubstep', curve: 'square', rate: 8, target: 'volume', low: 0, high: 0.14 }).warning ?? '', /same point/);
+  for (const r of RECIPES) {
+    const c = validateMath({ ...initialMath(), ...r.patch });
+    // Every recipe must be audible in every style: notes may not all land on one point of the curve.
+    for (const g of GENRES) assert.ok(!describeMath({ ...c, genre: g.id }).warning?.includes('same point'), `${r.id} in ${g.id}`);
+    assert.deepEqual({ curve: c.curve, rate: c.rate, target: c.target, low: c.low, high: c.high }, r.patch, r.id);
+  }
+  for (const r of RATE_CHOICES) assert.ok(Number.isInteger(r * 4), 'every speed fits the 4-bar graph');
+  assert.equal(rateLabel(0.25), 'once every 4 bars'); assert.equal(rateLabel(3), '3 times per bar');
+});

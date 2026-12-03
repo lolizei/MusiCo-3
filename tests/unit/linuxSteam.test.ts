@@ -11,8 +11,8 @@ test('Linux preview targets its own depot without live activation', () => {
   assert.match(files.app, /"5067352" "depot_build_5067352.vdf"/);
   assert.doesNotMatch(files.app, /SetLive|5067351/);
   assert.match(files.depot, /"DepotID" "5067352"/);
-  for (const name of ['musico-3', 'chrome_crashpad_handler', 'chrome-sandbox']) assert.ok(files.depot.includes(`"LocalPath" "MusiCo-3/${name}"`));
-  assert.equal((files.depot.match(/"Attributes" "executable"/g) || []).length, 3);
+  for (const name of ['launch-musico-3.sh', 'musico-3', 'chrome_crashpad_handler', 'chrome-sandbox']) assert.ok(files.depot.includes(`"LocalPath" "MusiCo-3/${name}"`));
+  assert.equal((files.depot.match(/"Attributes" "executable"/g) || []).length, 4);
   assert.throws(() => steamLinuxBuildFiles({ ...project, linuxDepotId: '5067351' }, '0.2.0'));
   assert.throws(() => steamLinuxBuildFiles({ ...project, linuxDepotId: '5067350' }, '0.2.0'));
   assert.throws(() => steamLinuxBuildFiles({ ...project, linuxDepotId: '1"\nSetLive' }, '0.2.0'));

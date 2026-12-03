@@ -1,0 +1,70 @@
+/* Piano Roll editor: terminal grid, theme variables only. */
+.piano-roll-dialog { width: min(1180px, 100%); }
+.piano-roll { min-width: 0; }
+.pr-transport, .pr-toolbar, .pr-settings { display: flex; flex-wrap: wrap; align-items: center; gap: var(--space-2) var(--space-3); margin: 0 0 var(--space-2); }
+.pr-transport { padding: var(--space-2); background: var(--bg); border: 1px solid var(--border-ui, var(--border)); }
+.pr-status { margin: 0; flex: 1 1 240px; font-variant-numeric: tabular-nums; }
+.pr-check { display: inline-flex; align-items: center; gap: var(--space-1); font-size: var(--text-sm); }
+.pr-toolbar label, .pr-settings label { display: inline-flex; align-items: center; gap: var(--space-1); }
+.pr-tools, .pr-zoom, .pr-edit { display: inline-flex; flex-wrap: wrap; align-items: center; gap: 2px; }
+.pr-zoom span { color: var(--fg-muted); font-size: var(--text-sm); margin-left: var(--space-1); }
+.pr-tools .tbtn[aria-pressed="true"] { color: var(--accent); background: var(--selection); outline: 1px solid var(--accent); }
+.pr-confirm { display: flex; flex-wrap: wrap; align-items: center; gap: var(--space-2); color: var(--warn); }
+.pr-help { display: grid; grid-template-columns: repeat(auto-fit, minmax(260px, 1fr)); gap: 2px var(--space-4); margin: 0 0 var(--space-2); padding: var(--space-2) var(--space-3); border: 1px dashed var(--border-ui, var(--border)); font-size: var(--text-sm); }
+.pr-help div { display: flex; gap: var(--space-2); }
+.pr-help dt { color: var(--accent); min-width: 15ch; }
+.pr-help dd { margin: 0; color: var(--fg-muted); }
+.pr-info { margin: var(--space-1) 0; font-variant-numeric: tabular-nums; }
+.pr-actions { flex-wrap: wrap; }
+.pr-code summary { cursor: pointer; color: var(--fg-muted); }
+
+.pr-scroll { position: relative; overflow: auto; max-height: min(58vh, 560px); min-height: 220px; border: 1px solid var(--border-ui, var(--border)); background: var(--bg); overscroll-behavior: contain; }
+.pr-scroll:focus-visible { outline: 2px solid var(--focus); outline-offset: 1px; }
+.pr-canvas { display: grid; width: max-content; }
+.pr-corner, .pr-ruler, .pr-keys, .pr-drum-labels, .pr-drums { background: var(--bg-raised); }
+.pr-corner { position: sticky; top: 0; left: 0; z-index: 5; display: flex; align-items: center; justify-content: center; font-size: var(--text-xs); color: var(--fg-muted); border-right: 1px solid var(--border); border-bottom: 1px solid var(--border); }
+.pr-ruler { position: sticky; top: 0; z-index: 4; border-bottom: 1px solid var(--border); font-size: var(--text-xs); }
+.pr-ruler span { position: absolute; top: 0; bottom: 0; padding: 4px 3px; border-left: 1px solid var(--border); white-space: nowrap; font-variant-numeric: tabular-nums; }
+.pr-ruler-bar { color: var(--fg); font-weight: 600; }
+.pr-ruler-beat { color: var(--fg-muted); border-left-color: color-mix(in srgb, var(--border) 50%, transparent) !important; }
+.pr-ruler .pr-ruler-head { padding: 0; width: 0; border-left: 2px solid var(--accent); }
+.pr-keys { position: sticky; left: 0; z-index: 3; border-right: 1px solid var(--border); }
+.pr-key { display: flex; align-items: center; justify-content: flex-end; padding-right: 6px; font-size: var(--text-xs); line-height: 1; color: var(--fg-muted); box-sizing: border-box; border-bottom: 1px solid color-mix(in srgb, var(--border) 25%, transparent); }
+.pr-key-black { background: var(--bg); }
+.pr-key-c { color: var(--fg); border-bottom-color: var(--border); }
+.pr-key-cursor { color: var(--accent); box-shadow: inset 3px 0 var(--accent); }
+.pr-grid { position: relative; touch-action: none; user-select: none; cursor: crosshair;
+  background-image:
+    linear-gradient(to right, var(--border) 0 2px, transparent 2px),
+    linear-gradient(to right, color-mix(in srgb, var(--border) 65%, transparent) 0 1px, transparent 1px),
+    linear-gradient(to right, color-mix(in srgb, var(--border) 22%, transparent) 0 1px, transparent 1px);
+  background-size: calc(var(--step-w) * 16) 100%, calc(var(--step-w) * 4) 100%, var(--step-w) 100%; }
+.pr-tool-select .pr-grid { cursor: default; }
+.pr-row { position: absolute; left: 0; right: 0; pointer-events: none; border-bottom: 1px solid color-mix(in srgb, var(--border) 18%, transparent); }
+.pr-row-black { background: color-mix(in srgb, var(--bg-raised) 70%, transparent); }
+.pr-row-c { border-bottom-color: color-mix(in srgb, var(--border) 70%, transparent); }
+.pr-cursor { position: absolute; pointer-events: none; outline: 1px dashed var(--fg-muted); outline-offset: -1px; opacity: 0; }
+.pr-scroll:focus .pr-cursor, .pr-scroll:focus-visible .pr-cursor { opacity: 1; outline-color: var(--focus); }
+.pr-note { position: absolute; box-sizing: border-box; overflow: hidden; display: flex; align-items: center; padding: 0 4px; cursor: grab;
+  background: color-mix(in srgb, var(--accent) 82%, var(--bg)); color: var(--bg); border: 1px solid var(--bg); border-radius: 2px;
+  font-size: var(--text-xs); line-height: 1; white-space: nowrap; }
+.pr-note::after { content: ''; position: absolute; top: 2px; bottom: 2px; right: 1px; width: 3px; border-right: 2px solid color-mix(in srgb, var(--bg) 55%, transparent); cursor: ew-resize; }
+.pr-note-selected { background: var(--highlight); outline: 2px solid var(--fg); outline-offset: -1px; z-index: 1; }
+.pr-note:hover { filter: brightness(1.12); }
+.pr-marquee { position: absolute; pointer-events: none; border: 1px dashed var(--focus); background: color-mix(in srgb, var(--focus) 15%, transparent); z-index: 2; }
+.pr-playhead { position: absolute; top: 0; bottom: 0; width: 2px; margin-left: -1px; background: var(--accent); box-shadow: 0 0 6px var(--accent); pointer-events: none; z-index: 3; }
+.pr-drum-labels { position: sticky; left: 0; bottom: 0; z-index: 5; border-right: 1px solid var(--border); border-top: 1px solid var(--border); }
+.pr-drum-label { height: 22px; display: flex; align-items: center; justify-content: flex-end; padding-right: 6px; font-size: var(--text-xs); color: var(--fg-muted); }
+.pr-drums { position: sticky; bottom: 0; z-index: 4; border-top: 1px solid var(--border); }
+.pr-drum-row { display: flex; height: 22px; }
+.pr-drum { flex: none; height: 22px; padding: 0; border: 0; border-left: 1px solid color-mix(in srgb, var(--border) 25%, transparent); border-bottom: 1px solid color-mix(in srgb, var(--border) 25%, transparent);
+  background: transparent; color: var(--accent); font: inherit; font-size: var(--text-xs); cursor: pointer; }
+.pr-drum.beat { border-left-color: color-mix(in srgb, var(--border) 65%, transparent); }
+.pr-drum.bar { border-left: 2px solid var(--border); }
+.pr-drum.on { background: var(--selection); }
+.pr-drum:hover { background: color-mix(in srgb, var(--selection) 60%, transparent); }
+.pr-drum:focus-visible { outline: 2px solid var(--focus); outline-offset: -2px; }
+@media (max-width: 600px) {
+  .pr-scroll { max-height: 52vh; }
+  .pr-help dt { min-width: 0; }
+}

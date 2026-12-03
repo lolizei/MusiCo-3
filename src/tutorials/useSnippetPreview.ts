@@ -7,6 +7,8 @@ export function useSnippetPreview(identity: string, engine: { run(code: string):
   const [revision, setRevision] = useState(0);
   const request = useRef(0);
   const active = useRef(false);
+  const titleRef = useRef<string | null>(null);
+  titleRef.current = title;
   const currentIdentity = useRef(identity);
   currentIdentity.current = identity;
   const cancel = () => {
@@ -29,5 +31,20 @@ export function useSnippetPreview(identity: string, engine: { run(code: string):
     if (!result.ok) { active.current = false; setTitle(null); }
     onResult(name, result);
   };
-  return { title, preview, cancel, revision };
+  /**
+   * Swap new code into a preview that is still playing, without stopping it
+   * (Strudel evaluates in place). Does nothing unless `name` is the active
+   * preview, so edits can never start playback on their own.
+   */
+  const update = async (name: string, code: string) => {
+    if (!active.current || titleRef.current !== name) return;
+    const token = ++request.current, origin = identity;
+    let result: RunResult;
+    try { result = await engine.run(code); }
+    catch (error) { result = { ok: false, error: { message: error instanceof Error ? error.message : 'Preview failed' } }; }
+    if (token !== request.current || origin !== currentIdentity.current) return;
+    // The previous pattern keeps playing after a failed evaluation; only report it.
+    if (!result.ok) onResult(name, result);
+  };
+  return { title, preview, update, cancel, revision };
 }

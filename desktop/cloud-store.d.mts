@@ -1,5 +1,6 @@
 export const SYNC_KEYS: string[];
 export const LOCAL_KEYS: string[];
+export const SKETCH_KEYS: string[];
 export function validAccount(id: unknown): boolean;
 export interface Entry { value: string | null; time: number; clock: Record<string, number> }
 export interface Snapshot { version: 1; device: string; entries: Record<string, Entry> }

@@ -4,7 +4,7 @@ import { readFile } from 'node:fs/promises';
 import { createHash } from 'node:crypto';
 import { createMemoryStore } from '../../src/projects/store';
 import { exportPacks, inspectPack, loadPacks, MAX_PACK_BYTES, mergePacks, packDemo, packLoader, PACKS_KEY, parsePacks, sampleSource, savePacks, soundNames, validatePack } from '../../src/samples/packs';
-import { generateCode, emptyRoll } from '../../src/editor/piano/model';
+import { generateSketchCode, emptySketch } from '../../src/editor/piano/sketch';
 const pack = { name: 'My kit', source: 'https://example.org/kit/strudel.json', author: 'My name', license: 'CC0' };
 
 test('source validation accepts HTTPS and resolves GitHub maps without executing code', () => {
@@ -75,6 +75,6 @@ test('bundled piano has traceable unchanged audio and a valid relative sample ma
   }
 });
 test('piano roll accepts real piano and includes its attribution in shared code', () => {
-  const code = generateCode({ ...emptyRoll(), sound: 'piano', notes: [{ pitch: 0, start: 0, length: 4 }] });
+  const code = generateSketchCode({ ...emptySketch(), sound: 'piano', notes: [{ id: 1, midi: 60, start: 0, length: 4 }] });
   assert.ok(code.includes('.s("piano")')); assert.ok(code.includes('Alexander Holm'));
 });

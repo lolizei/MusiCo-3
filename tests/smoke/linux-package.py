@@ -25,6 +25,10 @@ with tarfile.open(release / pkg['archive'], 'r:gz') as archive:
     content = release / pkg['content']
     app_asar = prefix + 'MusiCo-3/resources/app.asar'
     check(hashlib.sha256(archive.extractfile(app_asar).read()).digest() == hashlib.sha256((content / 'MusiCo-3/resources/app.asar').read_bytes()).digest(), 'archive contains the inspected current application')
+    launcher = archive.getmember(prefix + 'MusiCo-3/launch-musico-3.sh')
+    check(launcher.mode == 0o755, 'Steam launcher executable permissions')
+    check(archive.extractfile(launcher).read() == (content / 'MusiCo-3/launch-musico-3.sh').read_bytes(), 'matching Steam launcher')
+    check(pkg['launchExecutable'] == 'MusiCo-3/launch-musico-3.sh', 'Steam launches overlay-safe wrapper')
     for name in ['libffmpeg.so', 'libvk_swiftshader.so', 'libvulkan.so.1', 'resources.pak', 'icudtl.dat']:
         check(archive.getmember(prefix + 'MusiCo-3/' + name).size > 0, 'adjacent runtime file: ' + name)
     for name in ['musico-3', 'chrome_crashpad_handler', 'chrome-sandbox']:
@@ -42,7 +46,7 @@ with tarfile.open(release / pkg['archive'], 'r:gz') as archive:
         for suffix in ['src/engines/strudel/StrudelEngine.ts', 'desktop/main.mjs', 'scripts/linux-release.mjs', 'electron-builder-linux.cjs', 'docs/LINUX.md', 'vendor/node_modules/@strudel/web/package.json']:
             check('MusiCo-3-source/' + suffix in names, 'editable source: ' + suffix)
         check(sum(n.endswith('.mp3') and '/public/samples/piano/' in n for n in names) == 29, 'all 29 licensed piano samples in source')
-        root = release.parent.parent
+        root = pathlib.Path(__file__).resolve().parents[2]
         for suffix in ['.nvmrc', 'desktop/cloud-store.mjs', 'desktop/cloud-ipc.mjs', 'src/projects/desktopStorage.ts', 'src/projects/CloudPanel.tsx', 'scripts/linux-release.mjs', 'tests/smoke/linux-package.mjs', 'package-lock.json']:
             check(source.read('MusiCo-3-source/' + suffix) == (root / suffix).read_bytes(), 'matching current source: ' + suffix)
 check(pkg['runtimeTested'] is False, 'runtime verification accurately pending')

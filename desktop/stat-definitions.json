@@ -1,0 +1,72 @@
+[
+  {
+    "id": "DISCOVERY_THEME",
+    "title": "Theme changed",
+    "max": 1
+  },
+  {
+    "id": "DISCOVERY_COMPANION",
+    "title": "Companion changed",
+    "max": 1
+  },
+  {
+    "id": "DISCOVERY_GUIDE",
+    "title": "Guide opened",
+    "max": 1
+  },
+  {
+    "id": "DISCOVERY_SONG",
+    "title": "First song saved and run",
+    "max": 1
+  },
+  {
+    "id": "DISCOVERY_RECORDING",
+    "title": "First recording finished",
+    "max": 1
+  },
+  {
+    "id": "DISCOVERY_EXPORT",
+    "title": "First WAV or FLAC export",
+    "max": 1
+  },
+  {
+    "id": "DISCOVERY_PIANO",
+    "title": "Piano sketch run",
+    "max": 1
+  },
+  {
+    "id": "DISCOVERY_MATH",
+    "title": "Sound Math previewed",
+    "max": 1
+  },
+  {
+    "id": "DISCOVERY_SOUNDS",
+    "title": "Different starter sounds",
+    "max": 9
+  },
+  {
+    "id": "DISCOVERY_SNIPPETS",
+    "title": "Different built-in snippets",
+    "max": 256
+  },
+  {
+    "id": "DISCOVERY_ACTIVE_SECONDS",
+    "title": "Active exploring seconds",
+    "max": 1000000
+  },
+  {
+    "id": "DISCOVERY_RETURN",
+    "title": "Saved project revisited",
+    "max": 1
+  },
+  {
+    "id": "DISCOVERY_MATH_SONG",
+    "title": "Sound Math track saved",
+    "max": 1
+  },
+  {
+    "id": "DISCOVERY_ZDJ",
+    "title": "Secret track named",
+    "max": 1
+  }
+]

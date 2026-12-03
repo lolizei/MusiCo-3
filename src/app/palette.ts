@@ -1,9 +1,10 @@
+import { TOOLBAR_DETAILS } from '../settings/toolbar';
 import { COMMANDS } from '../terminal/commands';
 
 export type PaletteTarget =
   | { kind: 'command'; command: string; prepare?: boolean }
   | { kind: 'project'; id: string; operation: 'open' | 'delete' }
-  | { kind: 'action'; action: 'focus-terminal' | 'help' | 'toggle-help' | 'toggle-mode' | 'settings' };
+  | { kind: 'action'; action: 'focus-terminal' | 'help' | 'toggle-help' | 'toggle-mode' | 'settings' | 'toggle-playback' | 'toggle-editor-only' };
 
 export interface PaletteEntry {
   id: string;
@@ -36,7 +37,10 @@ export function buildPaletteEntries(data: PaletteData): PaletteEntry[] {
     target: { kind: 'command', command: command.name, prepare: ['delete', 'set'].includes(command.name) },
   }));
   entries.push(
-    { id: 'action:settings', label: 'Settings', detail: 'Customize appearance, learning mode and keyboard shortcuts', target: { kind: 'action', action: 'settings' } },
+    { id: 'action:settings', label: 'Settings', detail: TOOLBAR_DETAILS.settings, target: { kind: 'action', action: 'settings' } },
+    { id: 'action:plugin-manager', label: 'Plugin Manager', detail: TOOLBAR_DETAILS.plugins, keywords: 'plugins extensions add-ons', target: { kind: 'command', command: 'pluginmanager' } },
+    { id: 'action:editor-only', label: 'Toggle text editor only mode', detail: 'Hide optional panels or restore your previous layout', target: {kind:'action',action:'toggle-editor-only'} },
+    { id: 'action:toggle-playback', label: 'Toggle Playback section', detail: 'Show or hide Playback without stopping the music', target: { kind: 'action', action: 'toggle-playback' } },
     { id: 'action:terminal', label: 'Focus terminal', detail: 'Type a terminal command', target: { kind: 'action', action: 'focus-terminal' } },
     { id: 'action:help', label: 'Show help', detail: 'Open the beginner guide and command list', target: { kind: 'action', action: 'help' } },
     { id: 'action:toggle-help', label: 'Toggle help panel', detail: 'Show or hide the side panel', target: { kind: 'action', action: 'toggle-help' } },

@@ -1,0 +1,41 @@
+/* Settings → Plugins. Terminal rows, theme variables only. */
+.plugin-manager > p { margin: 0 0 var(--space-2, 8px); color: var(--fg-muted); }
+.plugin-counts { font-size: var(--text-sm, 12px); }
+.plugin-tools { display: flex; flex-wrap: wrap; gap: var(--space-2, 8px) var(--space-4, 16px); align-items: center; margin-bottom: var(--space-2, 8px); }
+.plugin-tools label { display: flex; align-items: center; gap: var(--space-2, 8px); flex-wrap: wrap; }
+.plugin-tools input { min-width: 180px; padding: 6px 8px; background: var(--bg); color: var(--fg); border: 1px solid var(--border-ui, var(--border)); font: inherit; }
+.plugin-list { list-style: none; margin: 0; padding: 0; border-top: 1px dashed var(--border); }
+.plugin-row { border-bottom: 1px dashed var(--border); padding: var(--space-1, 4px) 0; }
+.plugin-head { display: grid; grid-template-columns: 6ch minmax(0, 1fr) auto; grid-template-areas: "state name switch" ". summary summary"; align-items: center; gap: 0 var(--space-2, 8px); }
+.plugin-state { grid-area: state; font-family: var(--font-mono); color: var(--fg-muted); white-space: pre; }
+.plugin-active .plugin-state { color: var(--accent); }
+.plugin-failed .plugin-state { color: var(--error); }
+.plugin-name { grid-area: name; text-align: left; white-space: normal; padding-inline: var(--space-1, 4px); }
+.plugin-name::before { content: '▸ '; color: var(--fg-muted); }
+.plugin-name[aria-expanded="true"]::before { content: '▾ '; }
+.plugin-summary { grid-area: summary; display: flex; flex-wrap: wrap; gap: 2px var(--space-2, 8px); color: var(--fg-muted); font-size: var(--text-sm, 12px); padding-inline: var(--space-1, 4px); }
+.plugin-description { flex-basis: 100%; color: var(--fg); overflow-wrap: anywhere; }
+.plugin-state-word { text-transform: uppercase; letter-spacing: .05em; }
+.plugin-state-word-active { color: var(--accent); }
+.plugin-state-word-failed { color: var(--error); }
+.plugin-safety { border-left: 2px solid var(--border-ui, var(--border)); padding-left: var(--space-2, 8px); }
+.plugin-manager-dialog { width: min(860px, 100%); }
+.plugin-switch, .plugin-locked { grid-area: switch; white-space: nowrap; }
+.plugin-locked { color: var(--fg-muted); font-size: var(--text-sm, 12px); }
+.plugin-switch[aria-pressed="true"] { color: var(--accent); }
+.plugin-error { margin: var(--space-1, 4px) 0 var(--space-1, 4px) 7ch; color: var(--error); font-size: var(--text-sm, 12px); }
+.plugin-details { margin: var(--space-1, 4px) 0 var(--space-2, 8px) 7ch; }
+.plugin-details dl { display: grid; grid-template-columns: max-content minmax(0, 1fr); gap: 2px var(--space-3, 12px); margin: 0 0 var(--space-2, 8px); }
+.plugin-details dt { color: var(--fg-muted); }
+.plugin-details dd { margin: 0; overflow-wrap: anywhere; }
+.plugin-adds { margin: 0; padding-left: 2ch; }
+.plugin-help { display: block; flex-basis: 100%; color: var(--fg-muted); }
+.plugin-empty { padding: var(--space-2, 8px) 0; color: var(--fg-muted); }
+@media (max-width: 650px) {
+  .plugin-head { grid-template-columns: 6ch minmax(0, 1fr); grid-template-areas: "state name" ". switch" ". summary"; }
+  .plugin-switch, .plugin-locked { justify-self: start; }
+  .plugin-error, .plugin-details { margin-left: 0; }
+  .plugin-details dl { grid-template-columns: minmax(0, 1fr); }
+}
+.plugin-autostart { display: flex; flex-wrap: wrap; align-items: center; gap: var(--space-1, 4px) var(--space-2, 8px); margin: 0 0 var(--space-2, 8px); }
+.plugin-notice { color: var(--accent); margin: 0 0 var(--space-2, 8px); }

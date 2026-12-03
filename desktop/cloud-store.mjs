@@ -3,6 +3,8 @@ import { mkdir, readFile, readdir, writeFile, rename, copyFile } from 'node:fs/p
 import { randomUUID } from 'node:crypto';
 
 export const SYNC_KEYS = ['beatexe.projects.v1', 'beatexe.settings.v1', 'beatexe.library.v1', 'beatexe.samples.v1', 'beatexe.discoveries.v1', 'beatexe.piano.v1'];
+// Separate from both legacy Cloud and workspace files so older builds can roll back.
+export const SKETCH_KEYS = ['beatexe.piano.v2'];
 export const LOCAL_KEYS = ['beatexe.workspace.v1', 'beatexe.workspace.v1.corrupt-backup', 'beatexe.draft.v1'];
 const validDevice = id => typeof id === 'string' && /^[a-zA-Z0-9-]{1,64}$/.test(id);
 export const validAccount = id => id === 'local' || typeof id === 'string' && /^765\d{14}$/.test(id);

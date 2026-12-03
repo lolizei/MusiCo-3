@@ -119,7 +119,7 @@ try {
   check('reserved editor shortcuts cannot be captured',(await settings.innerText()).includes('reserved'));
   await page.keyboard.press('Escape');
   check('Escape cancels recording without dismissing Settings',await settings.isVisible());
-  await page.getByTestId('settings-theme').selectOption('vaporwave');
+  await page.getByRole('radio',{name:'Vaporwave Dreams',exact:true}).click();
   await page.keyboard.press('Escape');
   await editor.press('Control+Enter');
   check('old RUN binding no longer plays',!(await state.innerText()).includes('playing'));
@@ -144,7 +144,7 @@ try {
   check('clean workspace restores both tabs without a recovery prompt',await page.getByRole('tablist',{name:'Open music projects'}).getByRole('tab').count()===2 && await page.getByTestId('dialog').count()===0);
   await page.getByTestId('btn-settings').click();
   for(const theme of ['sakura','cyberpunk','cmd','midnight','matrix','amber']) {
-    await page.getByTestId('settings-theme').selectOption(theme);
+    await page.getByRole('radio',{name:({sakura:'Sakura Terminal',cyberpunk:'Cyberpunk Pink',cmd:'Classic CMD',midnight:'Midnight Terminal',matrix:'Matrix Green',amber:'Amber CRT'})[theme],exact:true}).click();
     check(theme+' applies',await page.evaluate(id=>document.documentElement.dataset.theme===id,theme));
   }
   await settings.getByText('Customize colors / share a theme',{exact:true}).click();

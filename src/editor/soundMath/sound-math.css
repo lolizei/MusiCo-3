@@ -1,0 +1,51 @@
+/* Sound Math: terminal panel, theme variables only. */
+.sound-math-dialog { width: min(1080px, 100%); }
+.sound-math { min-width: 0; }
+.sm-intro { margin: 0 0 var(--space-2); }
+.sm-transport { position: sticky; top: -18px; z-index: 2; display: flex; flex-wrap: wrap; align-items: center; gap: var(--space-2) var(--space-3);
+  margin: 0 0 var(--space-3); padding: var(--space-2); background: var(--bg-raised); border: 1px solid var(--border-ui, var(--border)); }
+.sm-status { margin: 0; flex: 1 1 260px; font-variant-numeric: tabular-nums; color: var(--fg); }
+.sm-keys { flex-basis: 100%; margin: 0; font-size: var(--text-xs); }
+.sm-live { display: inline-flex; align-items: center; gap: var(--space-1); font-size: var(--text-sm); }
+.sm-layout { display: grid; grid-template-columns: minmax(0, 1fr); gap: var(--space-3); }
+@media (min-width: 900px) { .sm-layout { grid-template-columns: minmax(300px, 380px) minmax(0, 1fr); } }
+.sm-group { margin: 0 0 var(--space-3); padding: var(--space-2) var(--space-3); border: 1px dashed var(--border-ui, var(--border)); min-width: 0; }
+.sm-group > legend, .sm-details > summary { color: var(--accent); padding: 0 var(--space-1); }
+.sm-details > summary { cursor: pointer; }
+.sm-row { display: flex; flex-wrap: wrap; gap: var(--space-2) var(--space-3); margin: var(--space-2) 0; }
+.sm-row label, .sm-range label, .sm-sliders label { display: flex; flex-direction: column; gap: 2px; min-width: 0; }
+.sm-row select, .sm-row input { max-width: 100%; }
+.sm-recipes { display: grid; grid-template-columns: repeat(auto-fill, minmax(140px, 1fr)); gap: var(--space-1); }
+.sm-recipe { display: flex; flex-direction: column; align-items: flex-start; text-align: left; white-space: normal; padding: var(--space-1) var(--space-2); }
+.sm-recipe small { color: var(--fg-muted); font-size: var(--text-xs); }
+.sm-shapes { display: flex; flex-wrap: wrap; gap: var(--space-1); }
+.sm-shape { display: inline-flex; flex-direction: column; align-items: center; gap: 2px; padding: var(--space-1); min-width: 64px; }
+.sm-shape[aria-pressed="true"] { color: var(--accent); outline: 1px solid var(--accent); background: var(--selection); }
+.sm-shape-icon { display: block; }
+.sm-range { display: grid; grid-template-columns: repeat(auto-fit, minmax(150px, 1fr)); gap: var(--space-2); }
+.sm-range input, .sm-sliders input { width: 100%; accent-color: var(--accent); }
+.sm-range output { color: var(--fg); font-variant-numeric: tabular-nums; }
+.sm-sliders { display: grid; grid-template-columns: repeat(auto-fit, minmax(150px, 1fr)); gap: var(--space-2); }
+.sound-math .sound-math-graph { width: 100%; max-height: 300px; height: auto; display: block; color: var(--fg-muted); font: 11px var(--font-mono); background: var(--bg); border: 1px solid var(--border-ui, var(--border)); }
+.sound-math-graph text { fill: currentColor; }
+.sm-plot { fill: none; stroke: var(--border); }
+.sm-beat { stroke: var(--border); opacity: .25; }
+.sm-bar { stroke: var(--border); opacity: .7; }
+.sm-curve { stroke: var(--accent); stroke-width: 2; opacity: .55; }
+.sm-sample line { stroke: var(--highlight); opacity: .45; }
+.sm-sample .sm-hold { opacity: .8; stroke-width: 2; }
+.sm-sample circle { fill: var(--highlight); }
+.sm-sample-now line { opacity: 1; stroke-width: 3; }
+.sm-sample-now circle { fill: var(--accent); stroke: var(--bg); stroke-width: 1.5; }
+.sm-playhead line { stroke: var(--accent); stroke-width: 2; }
+.sm-legend { display: flex; flex-wrap: wrap; gap: var(--space-3); margin: var(--space-1) 0; }
+.sm-key-curve, .sm-key-now { color: var(--accent); }
+.sm-key-dot { color: var(--highlight); }
+.sm-explain { margin: var(--space-2) 0; padding: var(--space-2) var(--space-3); border-left: 2px solid var(--accent); background: var(--bg); }
+.sm-explain p { margin: 0 0 var(--space-1); }
+.sm-warning { color: var(--warn); }
+@media (max-width: 520px) {
+  .sm-transport { position: static; }
+  .sm-shape { min-width: 56px; }
+}
+.sm-recipe:hover small, .sm-recipe:focus-visible small, .sm-recipe:active small { color: inherit; opacity: .85; }

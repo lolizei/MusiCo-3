@@ -40,9 +40,14 @@ export interface EngineListener {
 }
 
 export interface MusicEngine {
+  getInlineAnalyser?(id: string): AnalyserNode | null;
+  getInlineRuntime?(): import("../editor/inline/runtime").InlineRuntime;
   /** Optional bounded view of notes in the last successful evaluated pattern. */
   getPianoSnapshot?(): import('../editor/piano/events').PianoSnapshot | null;
+  getPlaybackFrame?(): import('../editor/playback/timing').PlaybackFrame | null;
   getLivePianoFrame?(): import('../editor/piano/live').LivePianoFrame | null;
+  /** Current scheduler position in cycles while playing (for playheads); null when unknown. */
+  getCyclePosition?(): number | null;
   /** Actual final browser audio output, when supported; never synthesized meter data. */
   getAudioOutput?(): EngineAudioOutput | null;
   readonly id: string;

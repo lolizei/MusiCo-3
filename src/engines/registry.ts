@@ -1,38 +1,17 @@
 import type { EngineDescriptor, MusicEngine } from './types';
-import { StrudelEngine } from './strudel/StrudelEngine';
-import { SonicPiEngine } from './sonic-pi/SonicPiEngine';
-import { NEW_PROJECT_TEMPLATE } from '../projects/examples';
-import { SONIC_PI_TEMPLATE } from './sonic-pi/content';
 import { GuardedEngine } from './extensions/GuardedEngine';
-
-const sonicPi = typeof window !== 'undefined' ? window.sonicPi : undefined;
+import { validateExtension } from './extensions/catalogue';
+import { ContributionRegistry } from '../plugins/registry';
+import { pluginHost, type PluginRecord } from '../plugins/host';
+import coreEngines from '../plugins/builtin/core-engines';
 
 export const DEFAULT_ENGINE_ID = 'strudel';
+/** Engines from plugins/source extensions run behind GuardedEngine. */
 export const EXTENSION_ENGINE_IDS = new Set<string>();
 
-export const ENGINES: EngineDescriptor[] = [
-  {
-    id: 'strudel',
-    starterCode: NEW_PROJECT_TEMPLATE,
-    name: 'Strudel',
-    description: 'Pattern-based live coding in JavaScript (strudel.cc). Runs in the browser.',
-    language: 'javascript',
-    capabilities: { run: true, stop: true, liveUpdate: true, visualization: true },
-    available: true,
-    create: () => new StrudelEngine(),
-  },
-  {
-    id: 'sonic-pi',
-    starterCode: SONIC_PI_TEMPLATE,
-    name: 'Sonic Pi',
-    description: 'Ruby live coding with a separate Sonic Pi 5.0.0 installation. Windows desktop only.',
-    language: 'ruby',
-    capabilities: { run: !!sonicPi, stop: !!sonicPi, liveUpdate: false, visualization: false },
-    available: !!sonicPi,
-    unavailableReason: sonicPi ? undefined : 'Sonic Pi requires the Windows desktop app and a separate Sonic Pi 5.0.0 installation.',
-    create: sonicPi ? () => new SonicPiEngine(sonicPi) : undefined,
-  },
-];
+/** Live engine list (built-ins first). Engines are a plugin kind. */
+export const ENGINES: EngineDescriptor[] = [];
+export const engineRegistry = new ContributionRegistry<EngineDescriptor>('engine', engine => engine.id, ENGINES);
 
 export function getEngineDescriptor(id: string): EngineDescriptor | undefined {
   return ENGINES.find((e) => e.id === id);
@@ -45,11 +24,11 @@ export function getEngineDescriptor(id: string): EngineDescriptor | undefined {
  */
 const KEY = '__beatexeEngineInstances';
 type InstanceMap = Map<string, MusicEngine>;
+const instances = () => ((globalThis as unknown as Record<string, InstanceMap | undefined>)[KEY] ??= new Map());
 
 export function getEngineInstance(descriptor: EngineDescriptor): MusicEngine | null {
   if (!descriptor.available || !descriptor.create) return null;
-  const g = globalThis as unknown as Record<string, InstanceMap | undefined>;
-  const map = (g[KEY] ??= new Map());
+  const map = instances();
   let engine = map.get(descriptor.id);
   if (!engine) {
     try {
@@ -64,3 +43,19 @@ export function getEngineInstance(descriptor: EngineDescriptor): MusicEngine | n
   }
   return engine;
 }
+
+/** Silence an engine whose plugin is being withdrawn. The singleton is kept. */
+export function stopEngineInstance(id: string): void {
+  const engine = instances().get(id);
+  if (!engine) return;
+  try { engine.stop(); } catch { /* GuardedEngine and adapters report their own errors */ }
+}
+
+function prepareEngine(value: unknown, plugin?: Pick<PluginRecord, 'builtin'>): EngineDescriptor {
+  const descriptor = validateExtension(value, []);
+  if (!plugin?.builtin) EXTENSION_ENGINE_IDS.add(descriptor.id);
+  return descriptor;
+}
+
+pluginHost.defineKind({ kind: 'engine', field: 'engines', registry: engineRegistry, prepare: prepareEngine, requires: ['audio-output'], withdraw: engine => stopEngineInstance(engine.id) });
+pluginHost.install(coreEngines, { builtin: true });

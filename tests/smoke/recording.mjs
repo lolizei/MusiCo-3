@@ -1,3 +1,4 @@
+import { requireSteamDisabledPackage } from './native-test-package.mjs';
 import { chromium, _electron as electron } from '@playwright/test';
 import { preview } from 'vite';
 import { readFile, mkdir, mkdtemp, rm } from 'node:fs/promises';
@@ -9,6 +10,7 @@ let server, browser, app, passed = 0;
 const executable = process.argv[2], profile = executable ? await mkdtemp(path.join(os.tmpdir(), 'musico-recording-')) : null;
 const check = (name, value) => { assert.ok(value, name); passed++; console.log('PASS recording: ' + name); };
 try {
+  if (executable) await requireSteamDisabledPackage(executable);
   if (executable) app = await electron.launch({ executablePath: path.resolve(executable), env: { ...process.env, BEAT_TEST_USER_DATA: profile } });
   else { server = await preview({ preview: { host: '127.0.0.1', port: 4184, strictPort: true } }); browser = await chromium.launch(); }
   const page = app ? await app.firstWindow() : await browser.newPage(); const errors = [];
@@ -65,11 +67,15 @@ try {
   check('STOP finishes recording and keeps WAV available', !(await page.getByTestId('recording-duration').innerText()).startsWith('REC'));
   await page.getByTestId('btn-new').click(); if (await page.getByTestId('dialog-confirm').count()) await page.getByTestId('dialog-confirm').click();
   check('project switching retains finished recording', !(await page.getByTestId('audio-export').isDisabled()));
-  check('volume preference is persisted', await page.evaluate(() => JSON.parse(localStorage.getItem('beatexe.settings.v1')).masterVolume === 25));
+  check('volume preference is persisted', await page.evaluate(async () => {
+    const values = window.desktopApp ? (await window.desktopApp.saves.read()).values : null;
+    const saved = values ? values['beatexe.settings.v1'] : localStorage.getItem('beatexe.settings.v1');
+    return saved !== null && saved !== undefined && JSON.parse(saved).masterVolume === 25;
+  }));
   if (browser) for (const width of [320, 390]) { await page.setViewportSize({ width, height: 844 }); check(`${width}px controls fit`, await page.evaluate(() => document.documentElement.scrollWidth <= innerWidth)); }
   await mkdir('tests/smoke/artifacts', { recursive: true }); if (browser) await page.locator('.terminal').screenshot({ path: 'tests/smoke/artifacts/audio-controls-mobile.png' });
   check('no renderer errors', errors.length === 0);
-  console.log(`${passed}/${passed} real output/recording checks passed (${app ? 'Windows desktop' : 'production browser'}); listening unverified`);
+  console.log(`${passed}/${passed} real output/recording checks passed (${app ? 'packaged desktop' : 'production browser'}); listening unverified`);
 } finally {
   if (app) { await app.evaluate(({ BrowserWindow }) => BrowserWindow.getAllWindows().forEach(window => window.destroy())); await app.close(); }
   if (browser) await browser.close(); if (server) await new Promise(resolve => server.httpServer.close(resolve));

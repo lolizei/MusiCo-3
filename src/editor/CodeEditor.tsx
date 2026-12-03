@@ -1,3 +1,6 @@
+import { snippetInsertion } from './snippetInsertion';
+import { inlineVisualWidgets } from './inline/visualWidgets';
+import { inlineWidgets } from './inline/widgets';
 import { forwardRef, useEffect, useImperativeHandle, useRef } from 'react';
 import { basicSetup } from 'codemirror';
 import { indentLess, indentMore, isolateHistory, redo, undo } from '@codemirror/commands';
@@ -8,6 +11,7 @@ import { javascript, javascriptLanguage } from '@codemirror/lang-javascript';
 import { HighlightStyle, StreamLanguage, syntaxHighlighting } from '@codemirror/language';
 import { ruby } from '@codemirror/legacy-modes/mode/ruby';
 import { tags as t } from '@lezer/highlight';
+import { playbackHighlighting } from './playback/highlighting';
 import { strudelCompletions } from './completions';
 import type { CodeEditorHandle, CodeEditorProps } from './types';
 
@@ -84,9 +88,10 @@ export const CodeEditor = forwardRef<CodeEditorHandle, CodeEditorProps>(function
     [StreamLanguage.define(ruby)] : [javascript(), javascriptLanguage.data.of({ autocomplete: strudelCompletions })];
 
   const buildExtensions = (): Extension[] => [
+    ...(propsRef.current.collaboration?.extensions ?? []),
     Prec.highest(
       keymap.of([
-        { key: 'Mod-z', run: undo, shift: redo, preventDefault: true },
+        ...(!propsRef.current.collaboration ? [{ key: 'Mod-z', run: undo, shift: redo, preventDefault: true }] : []),
         { key: 'ArrowDown', run: moveCompletionSelection(true) },
         { key: 'ArrowUp', run: moveCompletionSelection(false) },
         { key: 'Tab', run: view => acceptCompletion(view) || indentMore(view), shift: indentLess },
@@ -97,6 +102,9 @@ export const CodeEditor = forwardRef<CodeEditorHandle, CodeEditorProps>(function
     terminalTheme,
     syntaxHighlighting(highlight),
     errorLineField,
+    inlineVisualWidgets(() => propsRef.current.getInlineRuntime?.() ?? null, () => propsRef.current.inlineVisuals === true && propsRef.current.language !== 'ruby', id => propsRef.current.getInlineAnalyser?.(id) ?? null, () => propsRef.current.playbackFrame?.()?.time ?? 0),
+    inlineWidgets(() => propsRef.current.getInlineRuntime?.() ?? null, () => propsRef.current.inlineControls !== false && propsRef.current.language !== 'ruby'),
+    playbackHighlighting(() => propsRef.current.playbackFrame?.() ?? null, () => propsRef.current.playbackHighlighting !== false),
     EditorView.lineWrapping,
     EditorView.contentAttributes.of({ 'aria-label': 'Music code editor', spellcheck: 'false' }),
     EditorView.updateListener.of((u) => {
@@ -126,6 +134,7 @@ export const CodeEditor = forwardRef<CodeEditorHandle, CodeEditorProps>(function
   useEffect(() => {
     const view = viewRef.current;
     if (!view || activeSession.current === props.sessionId) return;
+    propsRef.current.getInlineRuntime?.()?.clear();
     if (activeSession.current) states.current.set(activeSession.current, view.state);
     activeSession.current = props.sessionId;
     const cached = props.sessionId ? states.current.get(props.sessionId) : undefined;
@@ -145,33 +154,35 @@ export const CodeEditor = forwardRef<CodeEditorHandle, CodeEditorProps>(function
     viewRef.current?.dispatch({ effects: language.current.reconfigure(languageExtensions()) });
   }, [props.language]);
 
+  useEffect(() => {
+    props.getInlineRuntime?.()?.visuals.setEnabled(props.inlineVisuals === true && props.language !== 'ruby');
+  }, [props.inlineVisuals, props.language, props.getInlineRuntime]);
+
   useImperativeHandle(ref, () => ({
     getCode: () => viewRef.current?.state.doc.toString() ?? '',
     setCode: (code: string) => {
       const view = viewRef.current;
       if (!view) return;
+      propsRef.current.getInlineRuntime?.()?.clear();
       // A fresh state also resets undo history, so ctrl+z can't jump into another project.
       view.setState(EditorState.create({ doc: code, extensions: buildExtensions() }));
       propsRef.current.onChange(code);
     },
-    insertSnippet: (text: string) => {
+    replaceDocument: (code: string) => {
       const view = viewRef.current;
       if (!view) return;
+      view.dispatch({ changes: { from: 0, to: view.state.doc.length, insert: code }, annotations: isolateHistory.of('full') });
+    },
+    insertSnippet: (text: string) => {
+      const view = viewRef.current;
+      if (!view) return false;
       const { state } = view;
-      const head = state.selection.main.head;
-      const line = state.doc.lineAt(head);
-      let insert: string;
-      let from: number;
-      if (text.startsWith('.')) {
-        // method snippets chain onto the end of the current line
-        from = line.to;
-        insert = text;
-      } else {
-        from = line.to;
-        insert = line.text.trim() ? `\n${text}` : text;
-      }
-      view.dispatch({ changes: { from, insert }, selection: EditorSelection.cursor(from + insert.length), scrollIntoView: true, annotations: isolateHistory.of('full') });
+      const change = propsRef.current.language === 'ruby' ? {from:state.doc.length,insert:`\n${text}`} : snippetInsertion(state,text);
+      if (!change) return false;
+      const {from,insert}=change;
+      view.dispatch({ changes: change, selection: EditorSelection.cursor(from + insert.length), scrollIntoView: true, annotations: isolateHistory.of('full') });
       view.focus();
+      return true;
     },
     prependSnippet: (text: string) => {
       const view = viewRef.current;

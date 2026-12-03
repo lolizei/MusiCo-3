@@ -13,11 +13,12 @@ export function useSettings(kv: KeyValueStore) {
   useEffect(() => {
     setSettingsSaved(saveSettings(kv, settings));
     const root = document.documentElement;
-    applyTheme(selectedTheme(settings.themeId, settings.customTheme), root);
+    applyTheme(selectedTheme(settings.themeId, settings.customTheme), root, { crt: settings.crtEffects });
     root.style.setProperty('--editor-font-size', `${settings.fontSize}px`);
     for (const panel of FONT_PANELS) root.style.setProperty(`--font-${panel}`, fontCss(settings.fonts[panel]));
     root.classList.toggle('fx-crt', settings.crtEffects);
-    root.classList.toggle('fx-anim', settings.animations);
+    root.dataset.reduceMotion=String(settings.reduceMotion);
+    root.classList.toggle('fx-anim', settings.animations && !settings.reduceMotion);
   }, [kv, settings]);
 
   const update = useCallback((patch: Partial<Settings>) => setSettings((s) => ({ ...s, ...patch })), []);

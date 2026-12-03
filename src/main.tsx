@@ -2,7 +2,12 @@ import { StrictMode } from 'react';
 import { createRoot } from 'react-dom/client';
 import App from './app/App';
 import './styles/global.css';
+import './styles/refresh.css';
 import { loadEngineExtensions } from './engines/loadExtensions';
+import { loadPlugins } from './plugins/loadPlugins';
+import { pluginHost } from './plugins/host';
+import { sanitizePluginPrefs } from './plugins/preferences';
+import { openBrowserStorage } from './projects/browserStorage';
 import { initializeDesktopStorage } from './projects/desktopStorage';
 import { SaveConflicts } from './projects/CloudPanel';
 
@@ -17,6 +22,14 @@ async function start() {
       }
       await initializeDesktopStorage(snapshot);
     }
+    // Apply saved plugin on/off choices and settings before plugins install.
+    // Only the `plugins` field is read here: the rest of the settings is
+    // sanitized later, once every plugin's contributions are registered.
+    try {
+      const prefs = sanitizePluginPrefs(JSON.parse(openBrowserStorage().kv.getItem('beatexe.settings.v1') ?? '{}')?.plugins);
+      if (prefs) pluginHost.usePreferences(prefs);
+    } catch { /* unreadable settings: plugin defaults apply */ }
+    await loadPlugins();
     await loadEngineExtensions();
     root.render(<StrictMode><App /></StrictMode>);
   } catch (error) {

@@ -1,3 +1,4 @@
+import { requireSteamDisabledPackage } from './native-test-package.mjs';
 import { _electron as electron } from '@playwright/test';
 import assert from 'node:assert/strict';
 import { mkdtemp, mkdir, rm } from 'node:fs/promises';
@@ -11,6 +12,7 @@ let app;
 let passed=0;
 const check=(name,ok)=>{assert.ok(ok,name);console.log(`PASS desktop: ${name}`);passed++;};
 const launch=async()=>{
+  await requireSteamDisabledPackage(executablePath);
   const testApp=await electron.launch({executablePath, env:{...process.env,BEAT_TEST_USER_DATA:profile}});
   // Only this isolated test window: prevent desktop input from altering assertions.
   await testApp.evaluate(({BrowserWindow})=>{for(const window of BrowserWindow.getAllWindows())window.hide();});

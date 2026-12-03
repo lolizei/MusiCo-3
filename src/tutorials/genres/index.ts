@@ -1,0 +1,11 @@
+import {snippets as driftPhonk} from './drift-phonk';
+import {snippets as hardBounce} from './hard-bounce';
+import {snippets as drumAndBass} from './drum-and-bass';
+import {snippets as techno} from './techno';
+import {snippets as darksynth} from './darksynth';
+import {snippets as gabber} from './gabber';
+import {snippets as reggaeton} from './reggaeton';
+import {snippets as dubstep} from './dubstep';
+import {snippets as hardstyle} from './hardstyle';
+import {snippets as brazilianPhonk} from './brazilian-phonk';
+export const GENRE_SNIPPETS=[...brazilianPhonk,...hardstyle,...dubstep,...reggaeton,...gabber,...darksynth,...techno,...drumAndBass,...hardBounce,...driftPhonk];

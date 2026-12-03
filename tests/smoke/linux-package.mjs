@@ -6,7 +6,7 @@ import { extractFile, listPackage } from '@electron/asar';
 import { createHash } from 'node:crypto';
 
 const root = path.resolve(import.meta.dirname, '../..');
-const release = path.join(root, 'release/linux');
+const release = path.resolve(root, process.env.BEAT_RELEASE_DIR ?? 'release/linux');
 const pkg = JSON.parse(await readFile(path.join(release, 'PACKAGE.json'), 'utf8'));
 assert.match(pkg.content, /^source-[^/\\]+\/content$/, 'portable content path relative to PACKAGE.json');
 const asar = path.join(release, pkg.content, 'MusiCo-3/resources/app.asar');
@@ -19,6 +19,10 @@ const verifyTree = async relative => {
   const { readdir } = await import('node:fs/promises');
   for (const entry of await readdir(path.join(root, relative), { withFileTypes: true })) {
     const name = `${relative}/${entry.name}`;
+    if (name === 'desktop/launch-linux.sh') {
+      assert.ok((await readFile(path.join(release,pkg.content,'MusiCo-3/launch-musico-3.sh'))).equals(await readFile(path.join(root,name))), 'external Linux launcher matches source');
+      continue;
+    }
     if (entry.isDirectory()) await verifyTree(name);
     else assert.ok(file(name).equals(await readFile(path.join(root, name))), `current packaged file: ${name}`);
   }

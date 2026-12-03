@@ -1,7 +1,9 @@
+import { MathMusicNotes } from './MathMusicNotes';
 import { MELODY_STARTERS, NOTE_TABLE, melodyCode } from './musicData';
 
 export function MusicReference({ onTryCode }: { onTryCode(title: string, code: string): void }) {
   return <section className="music-reference">
+    <MathMusicNotes onTryCode={onTryCode} />
     <h3 className="step-title">Notes → your first melody ♡</h3>
     <p><code>note("c4 e4 g4")</code> plays pitches in order. Add <code>.s("triangle")</code> for a built-in synth; it needs no samples.</p>
     <table className="note-table">

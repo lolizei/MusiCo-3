@@ -1,3 +1,4 @@
+import { assertSafeExportTree } from './export-policy.mjs';
 import { access, cp, mkdir, mkdtemp, readFile, writeFile, rm } from 'node:fs/promises';
 import assert from 'node:assert/strict';
 import { spawnSync } from 'node:child_process';
@@ -24,6 +25,7 @@ await cp(path.join(extracted,'MusiCo-3-Windows'),content,{recursive:true});
 assert.equal(path.dirname(path.resolve(extracted)),path.resolve(stage));
 await rm(extracted,{recursive:true,force:true});
 for(const item of ['MusiCo-3/MusiCo-3.exe',`MusiCo-3-${version}-source.zip`,'LICENSE','THIRD_PARTY_NOTICES.md'])await access(path.join(content,item));
+await assertSafeExportTree(content);
 await mkdir(path.join(stage,'scripts'));await mkdir(path.join(stage,'build-output'));
 if(files) {
   await writeFile(path.join(stage,'scripts',`app_build_${project.appId}.vdf`),files.app);

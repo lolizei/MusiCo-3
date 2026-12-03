@@ -7,7 +7,17 @@ files:
   - desktop/**
   - package.json
   - '!node_modules/**'
+  - '!**/.env{,.*}'
+  - '!**/*.{log,dmp,trace,bak,orig}'
+  - '!**/{.git,.local-tools,saves,local-state,local-backups,save-backups}/**'
 extraResources:
+  - from: node_modules/steamworks.js
+    to: steamworks
+    filter:
+      - index.js
+      - package.json
+      - dist/linux64/**
+      - dist/win64/**
   - LICENSE
   - docs/DESKTOP.md
   - docs/CUSTOMIZING.md

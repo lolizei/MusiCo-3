@@ -266,7 +266,7 @@ describe('examples, tutorial and snippets', () => {
   for (const { name, code } of allCode) {
     test(`"${name}" is valid JavaScript and uses known Strudel functions`, () => {
       assert.doesNotThrow(() => new Function(code));
-      const used = new Set([...code.replace(/\/\/.*$/gm, '').replace(/"[^"]*"/g, '""').matchAll(/([A-Za-z_]\w*)\s*\(/g)].map((m) => m[1]));
+      const used = new Set([...code.replaceAll('Array.from(', '(').replaceAll('Math.max(', '(').replaceAll('Math.exp(', '(').replaceAll('.join(', ' ').replaceAll('.toFixed(', ' ').replace(/\/\/.*$/gm, '').replace(/"[^"]*"/g, '""').matchAll(/([A-Za-z_]\w*)\s*\(/g)].map((m) => m[1]));
       for (const fn of used) assert.ok(STRUDEL_NAMES.includes(fn), `${name} uses undocumented "${fn}"`);
     });
   }
@@ -274,7 +274,7 @@ describe('examples, tutorial and snippets', () => {
   test('snippets use known functions', () => {
     for (const s of SNIPPETS) {
       assert.doesNotThrow(() => new Function(s.code.startsWith('.') ? `note("c4").s("sine")${s.code}` : s.code), s.label);
-      const used = [...s.code.replace(/"[^"]*"/g, '""').matchAll(/([A-Za-z_]\w*)\s*\(/g)].map((m) => m[1]);
+      const used = [...s.code.replaceAll('Array.from(', '(').replaceAll('Math.max(', '(').replaceAll('Math.exp(', '(').replaceAll('.join(', ' ').replaceAll('.toFixed(', ' ').replace(/\/\/.*$/gm, '').replace(/"[^"]*"/g, '""').matchAll(/([A-Za-z_]\w*)\s*\(/g)].map((m) => m[1]);
       for (const fn of used) assert.ok(STRUDEL_NAMES.includes(fn) || fn === 'x', `${s.label} uses "${fn}"`);
     }
   });

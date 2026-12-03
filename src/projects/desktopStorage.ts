@@ -6,14 +6,14 @@ export interface SaveSnapshot {
   conflicts: { key: string; choices: SaveChoice[] }[];
   errors: string[];
   account: string;
-  directory: string;
+  steam: { available: boolean; enabled: boolean; error: string | null };
 }
 export interface DesktopSaves {
   read(): Promise<SaveSnapshot>;
   write(key: string, value: string | null, resolve?: boolean): Promise<boolean>;
   profile(account: string, copyLocal?: boolean): Promise<boolean>;
 }
-export const SAVE_KEYS = ['beatexe.projects.v1', 'beatexe.settings.v1', 'beatexe.library.v1', 'beatexe.samples.v1', 'beatexe.discoveries.v1', 'beatexe.piano.v1', 'beatexe.workspace.v1', 'beatexe.workspace.v1.corrupt-backup', 'beatexe.draft.v1'];
+export const SAVE_KEYS = ['beatexe.projects.v1', 'beatexe.settings.v1', 'beatexe.library.v1', 'beatexe.samples.v1', 'beatexe.discoveries.v1', 'beatexe.piano.v1', 'beatexe.piano.v2', 'beatexe.workspace.v1', 'beatexe.workspace.v1.corrupt-backup', 'beatexe.draft.v1'];
 export interface SaveStatus { pending: number; error: string | null; snapshot: SaveSnapshot | null }
 let status: SaveStatus = { pending: 0, error: null, snapshot: null };
 let store: { kv: KeyValueStore; persistent: boolean } | null = null;

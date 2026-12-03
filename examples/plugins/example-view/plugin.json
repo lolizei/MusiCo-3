@@ -1,0 +1,11 @@
+{
+  "id": "io.github.lolizei.example-view",
+  "name": "Example: ASCII bars view",
+  "version": "1.0.0",
+  "apiVersion": "1.0",
+  "kinds": ["view"],
+  "capabilities": ["audio-analysis"],
+  "author": "MusiCo:3 Next examples",
+  "license": "AGPL-3.0-or-later",
+  "description": "Vertical # bars from the measured master output spectrum."
+}

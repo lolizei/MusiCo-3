@@ -17,12 +17,22 @@ export function useProjectSession(store: ProjectStore) {
   const [workspace, setWorkspace] = useState<WorkspaceSession>(() => discardWorkspaceChanges(initial.workspace));
   const [pending, setPending] = useState(() => !!initial.recovery || !!initial.draft);
   const [recoveryAvailable, setRecoveryAvailable] = useState(true);
+  // `latest` is the source of truth. React state is only published when something
+  // visible changes; typing updates the ref without re-rendering the whole shell
+  // unless the active tab's dirty marker flips.
   const latest = useRef(workspace);
-  latest.current = workspace;
+  const recoveryTimer = useRef<ReturnType<typeof setTimeout> | undefined>(undefined);
+  const pendingRef = useRef(pending);
+  pendingRef.current = pending;
+  const scheduleRecovery = useCallback(() => {
+    if (pendingRef.current) return;
+    clearTimeout(recoveryTimer.current);
+    recoveryTimer.current = setTimeout(() => setRecoveryAvailable(store.saveWorkspace(latest.current)), 600);
+  }, [store]);
   // Update the ref synchronously too: typing, saving and switching may happen in one event.
-  const change = useCallback((next: WorkspaceSession) => { latest.current = next; setWorkspace(next); }, []);
-  const tab = activeTab(workspace);
-  const dirtyTabs = workspace.tabs.filter(tabDirty);
+  const change = useCallback((next: WorkspaceSession) => { latest.current = next; setWorkspace(next); scheduleRecovery(); }, [scheduleRecovery]);
+  const current = latest.current;
+  const tab = activeTab(current);
   const pendingDraft: Draft | null = pending ? initial.draft ?? (() => {
     const t = initial.recovery!.tabs.find(tabDirty)!;
     return { projectId: t.persisted ? t.project.id : null, name: t.project.name, engine: t.project.engine, code: t.code, savedAt: t.project.updatedAt };
@@ -30,9 +40,9 @@ export function useProjectSession(store: ProjectStore) {
 
   useEffect(() => {
     if (pending) return;
-    const timer = setTimeout(() => setRecoveryAvailable(store.saveWorkspace(latest.current)), 600);
-    return () => clearTimeout(timer);
-  }, [workspace, pending, store]);
+    scheduleRecovery();
+    return () => clearTimeout(recoveryTimer.current);
+  }, [pending, scheduleRecovery]);
   useEffect(() => {
     const flush = () => { if (!pending) setRecoveryAvailable(store.saveWorkspace(latest.current)); };
     window.addEventListener('pagehide', flush);
@@ -50,7 +60,14 @@ export function useProjectSession(store: ProjectStore) {
     change(replace ? updateTab(current, current.activeId, { project, code: project.code, savedCode: project.code, persisted }) : openTab(current, project, persisted));
     return project;
   }, [change]);
-  const setCode = useCallback((code: string) => change(updateTab(latest.current, latest.current.activeId, { code })), [change]);
+  const setCode = useCallback((code: string) => {
+    const before = latest.current;
+    const next = updateTab(before, before.activeId, { code });
+    latest.current = next;
+    scheduleRecovery();
+    // Publish only when the dirty marker changes; the editor already shows the text.
+    if (tabDirty(activeTab(before)) !== tabDirty(activeTab(next))) setWorkspace(next);
+  }, [scheduleRecovery]);
   const newProject = (name?: string) => {
     const err = name ? validateName(name) : null;
     if (err) throw new ProjectError(err);
@@ -95,6 +112,11 @@ export function useProjectSession(store: ProjectStore) {
     change(updateTab(latest.current, current.project.id, { project: p }));
     return p;
   };
+  /** New text for an open, inactive tab; the editor loads it when the tab is selected. */
+  const replaceCode = (id: string, code: string) => {
+    if (!latest.current.tabs.some(t => t.project.id === id)) throw new ProjectError('That tab is no longer open.');
+    change(updateTab(latest.current, id, { code }));
+  };
   const remove = (id: string) => {
     store.delete(id);
     // Retain open text as an unsaved tab: deleting a saved file never destroys draft code.
@@ -116,10 +138,13 @@ export function useProjectSession(store: ProjectStore) {
     return restore ? { ...current.project, code: current.code } : null;
   };
   return {
-    project: tab.project, persisted: tab.persisted, code: tab.code, dirty: tabDirty(tab),
-    tabs: workspace.tabs, activeId: workspace.activeId, anyDirty: dirtyTabs.length > 0,
+    project: tab.project, persisted: tab.persisted, dirty: tabDirty(tab),
+    /** Always the latest editor text, even between renders. */
+    get code() { return activeTab(latest.current).code; },
+    tabs: current.tabs, activeId: current.activeId,
+    get anyDirty() { return latest.current.tabs.some(tabDirty); },
     recoveryAvailable, pendingDraft, recoveryCount: initial.recovery?.tabs.filter(tabDirty).length ?? 1,
-    setCode, newProject, open, select, close, save, saveAs, rename, remove, resolveDraft,
+    setCode, replaceCode, newProject, open, select, close, save, saveAs, rename, remove, resolveDraft,
     loadExample: (ex: Example) => load(store.create({ name: uniqueName(ex.id), engine: DEFAULT_ENGINE_ID, code: ex.code }), false, true),
     loadCode: (name: string, code: string, engineId = DEFAULT_ENGINE_ID) => load(store.create({ name: uniqueName(name), engine: engineId, code }), false, true),
     newFromCode: (name: string, code: string, engineId = DEFAULT_ENGINE_ID) => load(store.create({ name: uniqueName(name), engine: engineId, code }), false),

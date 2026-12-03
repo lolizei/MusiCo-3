@@ -50,6 +50,7 @@ export const STRUDEL_FUNCTIONS: StrudelFunctionDoc[] = [
   { name: 'delayfeedback', kind: 'method', signature: '.delayfeedback(0.25)', info: 'How much echo returns for another repeat. Keep below 1; use with .delay().' },
   // time
   { name: 'fast', kind: 'method', signature: '.fast(2)', info: 'Play the pattern faster.' },
+  { name: 'late', kind: 'method', signature: '.late(0.125)', info: 'Shift this pattern later by a fraction of a cycle; 0.125 is one eighth-cycle.' },
   { name: 'slow', kind: 'method', signature: '.slow(2)', info: 'Play the pattern slower.' },
   { name: 'rev', kind: 'method', signature: '.rev()', info: 'Reverse the pattern.' },
   { name: 'ply', kind: 'method', signature: '.ply(2)', info: 'Repeat each event.' },

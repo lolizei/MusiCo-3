@@ -1,0 +1,11 @@
+{
+  "id": "musico.core-themes",
+  "name": "Built-in themes",
+  "version": "1.0.0",
+  "apiVersion": "1.0",
+  "kinds": ["theme"],
+  "capabilities": [],
+  "author": "lolizei",
+  "license": "AGPL-3.0-or-later",
+  "description": "The seven shipped color themes. Classic CMD is the default."
+}

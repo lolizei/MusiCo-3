@@ -1,0 +1,12 @@
+{
+  "id": "io.github.lolizei.experimental.heavy-music-lab",
+  "name": "Heavy Music Lab",
+  "version": "0.1.0",
+  "apiVersion": "1.1",
+  "kinds": ["snippets"],
+  "capabilities": [],
+  "author": "MusiCo:3 Next experiments",
+  "license": "AGPL-3.0-or-later",
+  "description": "Heavy Music Lab: hardstyle, dubstep, hardtekk and abrasive (gorestep / goregrind-inspired) collections with complete offline Strudel grooves, single layers and one lesson per genre. Built-in synths and noise only, quiet levels with headroom, instrumental. Search \"heavy\" in HELP → snippets. Off until you switch it on.",
+  "experimental": true
+}

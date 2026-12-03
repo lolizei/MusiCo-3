@@ -2,8 +2,10 @@ export interface CodeEditorHandle {
   getCode(): string;
   /** Replaces the whole document and resets undo history. */
   setCode(code: string): void;
-  /** Inserts on a new line (or chains a `.method` onto the current line). Undoable. */
-  insertSnippet(text: string): void;
+  /** Replaces the whole document as one undoable edit (Ctrl+Z brings the old text back). */
+  replaceDocument(code: string): void;
+  /** Undoable syntax-aware insertion; false asks the caller to open a separate tab. */
+  insertSnippet(text: string): boolean;
   /** Inserts setup before the song without resetting undo history. */
   prependSnippet(text: string): void;
   focus(): void;
@@ -11,7 +13,17 @@ export interface CodeEditorHandle {
   markError(line: number | null): void;
 }
 
+/** Shared-editing binding supplied by Duo; it replaces the editor's own undo history. */
+export interface EditorCollaboration { extensions: import('@codemirror/state').Extension[] }
+
 export interface CodeEditorProps {
+  collaboration?: EditorCollaboration;
+  inlineVisuals?: boolean;
+  getInlineAnalyser?: (id: string) => AnalyserNode | null;
+  inlineControls?: boolean;
+  getInlineRuntime?: () => import("./inline/runtime").InlineRuntime | null;
+  playbackFrame?: () => import('./playback/timing').PlaybackFrame | null;
+  playbackHighlighting?: boolean;
   initialCode: string;
   sessionId?: string;
   openSessionIds?: string[];

@@ -2,7 +2,7 @@
   "name": "beat-exe",
   "private": true,
   "version": "0.2.1",
-  "description": "BEAT.EXE \u2014 a cute hacker-terminal live coding music editor powered by Strudel",
+  "description": "BEAT.EXE — a cute hacker-terminal live coding music editor powered by Strudel",
   "type": "module",
   "main": "desktop/main.mjs",
   "author": "lolizei",
@@ -15,7 +15,7 @@
   },
   "scripts": {
     "dev": "vite",
-    "build": "tsc --noEmit && vite build && node scripts/build-info.mjs",
+    "build": "node --import tsx scripts/validate-plugins.ts && node scripts/validate-achievements.mjs && tsc --noEmit && vite build && node scripts/build-info.mjs",
     "preview": "vite preview",
     "typecheck": "tsc --noEmit",
     "test": "tsx --test tests/unit/*.test.ts",
@@ -28,6 +28,9 @@
     "test:note-preview": "npm run build && node tests/smoke/build.mjs && node tests/smoke/note-preview.mjs --calls && node tests/smoke/note-preview.mjs",
     "test:live-piano": "npm run build && node tests/smoke/live-piano.mjs",
     "test:sound-math": "npm run build && node tests/smoke/sound-math.mjs",
+    "test:plugin-manager-tab": "npm run build && node tests/smoke/plugin-manager-tab.mjs",
+    "test:math-music": "npm run build && node --import tsx tests/smoke/math-music.mjs",
+    "test:toolbar": "npm run build && node tests/smoke/toolbar.mjs",
     "test:beginner": "npm run build && node --import tsx tests/smoke/beginner.mjs",
     "test:terminal": "npm run build && node tests/smoke/terminal-animations.mjs",
     "test:library": "npm run build && node tests/smoke/library.mjs && node tests/smoke/extensions.mjs",
@@ -44,8 +47,17 @@
     "desktop:linux:share": "npm run desktop:linux:build && node scripts/linux-release.mjs",
     "test:linux:package": "node tests/smoke/linux-package.mjs",
     "steam:prepare:linux": "node scripts/steam-prepare-linux.mjs",
+    "test:playback-visuals": "npm run build && node tests/smoke/playback-visuals.mjs",
     "test:discoveries": "npm run build && node tests/smoke/discoveries.mjs",
-    "test:cloud": "npm run build && node tests/smoke/cloud.mjs"
+    "test:cloud": "npm run build && node tests/smoke/cloud.mjs",
+    "test:genres": "npm run build && node --import tsx tests/smoke/genre-snippets.mjs",
+    "test:guide-motion": "npm run build && node tests/smoke/guide-motion.mjs",
+    "test:terminal-feedback": "npm run build && node tests/smoke/terminal-feedback.mjs",
+    "duo:relay": "node scripts/duo-relay.mjs",
+    "test:duo": "npm run build && node tests/smoke/duo.mjs",
+    "plugins:check": "node --import tsx scripts/validate-plugins.ts",
+    "plugins:new": "node scripts/plugins-new.mjs",
+    "achievements:check": "node scripts/validate-achievements.mjs"
   },
   "dependencies": {
     "@codemirror/autocomplete": "^6.18.0",
@@ -58,9 +70,16 @@
     "@lezer/highlight": "^1.2.0",
     "@strudel/web": "^1.2.0",
     "codemirror": "^6.0.1",
+    "lib0": "^0.2.119",
     "libflacjs": "5.6.0",
     "react": "^19.0.0",
-    "react-dom": "^19.0.0"
+    "react-dom": "^19.0.0",
+    "steamworks.js": "0.4.0",
+    "ws": "^8.22.0",
+    "y-codemirror.next": "^0.3.6",
+    "y-protocols": "^1.0.7",
+    "y-websocket": "^3.1.0",
+    "yjs": "^13.6.33"
   },
   "devDependencies": {
     "@playwright/test": "^1.63.0",
@@ -72,6 +91,8 @@
     "electron-builder": "26.15.3",
     "tsx": "^4.19.0",
     "typescript": "^5.6.0",
-    "vite": "^6.0.0"
+    "vite": "^6.0.0",
+    "resedit": "1.7.2",
+    "pe-library": "0.4.1"
   }
 }

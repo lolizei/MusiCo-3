@@ -1,6 +1,7 @@
 import { useEffect, useRef, useState } from 'react';
 import type { KeyValueStore } from '../projects/store';
 import { Modal } from '../ui/Modal';
+import { downloadJson } from '../ui/download';
 import { exportPacks, inspectPack, loadPacks, MAX_PACK_BYTES, mergePacks, packDemo, packLoader, parsePacks, savePacks, validatePack, type SamplePack } from './packs';
 
 const blank = { name: '', source: '', author: '', license: '' };
@@ -48,8 +49,7 @@ export function SampleManager({ kv, persistent, onClose, onInsert, onCreate }: {
     } catch (e) { if (mounted.current) setMessage(messageOf(e)); }
   };
   const download = () => {
-    const url = URL.createObjectURL(new Blob([exportPacks(packs)], { type: 'application/json' }));
-    const a = document.createElement('a'); a.href = url; a.download = 'beat-sample-sources.json'; a.click(); window.setTimeout(() => URL.revokeObjectURL(url), 1000);
+    downloadJson(exportPacks(packs), 'beat-sample-sources.json');
   };
   return <Modal title="sample sources ♡" onClose={onClose}>
     <p>Add your own Strudel sample maps without an app update. Insert a loader above your song, then RUN. COPY CODE, project export and your starter library include that loader so others can use the same source.</p>

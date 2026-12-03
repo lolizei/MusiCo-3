@@ -1,3 +1,4 @@
+import { privateExportPath } from './export-policy.mjs';
 import { readFile, writeFile, mkdir } from 'node:fs/promises';
 import { createHash } from 'node:crypto';
 import { spawnSync } from 'node:child_process';
@@ -12,7 +13,7 @@ const git = args => {
 const { version } = JSON.parse(await readFile(path.join(root, 'package.json'), 'utf8'));
 const sourceCommit = git(['rev-parse', 'HEAD']).trim();
 const dirty = !!git(['status', '--porcelain', '--untracked-files=normal']).trim();
-const files = [...new Set(git(['ls-files', '-c', '-o', '--exclude-standard', '-z']).split('\0').filter(Boolean))].sort();
+const files = [...new Set(git(['ls-files', '-c', '-o', '--exclude-standard', '-z']).split('\0').filter(name => name && !privateExportPath(name)))].sort();
 const hash = createHash('sha256');
 for (const name of files) {
   hash.update(name + '\0');

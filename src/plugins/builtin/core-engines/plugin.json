@@ -1,0 +1,11 @@
+{
+  "id": "musico.core-engines",
+  "name": "Built-in music engines",
+  "version": "1.0.0",
+  "apiVersion": "1.0",
+  "kinds": ["engine"],
+  "capabilities": ["audio-output", "network"],
+  "author": "lolizei",
+  "license": "AGPL-3.0-or-later",
+  "description": "Strudel (primary, browser and desktop) and the experimental Windows-only Sonic Pi bridge."
+}

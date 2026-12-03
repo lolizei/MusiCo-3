@@ -11,3 +11,10 @@ tests/smoke/*.png
 release/
 /.local-tools/
 /build/build-info.json
+
+# Device profiles and recovery data are never project source.
+/local-state/
+/piano-sketches/
+/piano-backups/
+/save-backups/
+/local-backups/

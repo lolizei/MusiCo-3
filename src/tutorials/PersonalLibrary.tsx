@@ -1,5 +1,6 @@
 import { useRef, useState } from 'react';
 import type { KeyValueStore } from '../projects/store';
+import { downloadJson } from '../ui/download';
 import { exportLibrary, loadLibrary, MAX_LIBRARY_BYTES, mergeLibrary, parseLibrary, saveLibrary, type LibraryEntry } from './library';
 
 export function PersonalLibrary({ kv, persistent, engineId, getCode, onTryCode, onInsert, onPreview }: {
@@ -33,10 +34,7 @@ export function PersonalLibrary({ kv, persistent, engineId, getCode, onTryCode, 
     } catch (error) { setMessage(`Import failed: ${error instanceof Error ? error.message : 'could not read file'}`); }
   };
   const download = () => {
-    const url = URL.createObjectURL(new Blob([exportLibrary(entries)], { type: 'application/json' }));
-    const link = document.createElement('a');
-    link.href = url; link.download = 'my-music-library.json'; document.body.appendChild(link); link.click(); link.remove();
-    setTimeout(() => URL.revokeObjectURL(url), 1000);
+    downloadJson(exportLibrary(entries), 'my-music-library.json');
   };
   const visible = entries.filter(entry => entry.engine === engineId && `${entry.title} ${entry.code}`.toLowerCase().includes(query.trim().toLowerCase()));
   return <section className="personal-library">

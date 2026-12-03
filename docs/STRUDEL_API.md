@@ -49,3 +49,11 @@ inspection validates supported string/list/pitched maps; it does not evaluate
 JavaScript. Generated loaders use await samples(singleQuotedURL), since double quotes are mini-notation; the installed
 Strudel transpiler supports top-level await. Desktop HTTPS fetch/CORS policy
 is unchanged. Bundled audio provenance/license is in SAMPLE_LICENSES.md.
+
+## Genre lesson API check (14 October 2026)
+
+`Pattern.late(offset)` is registered by the installed core/pattern.mjs and shifts
+its pattern later by an offset in cycles. `.late(0.125)` therefore means one
+eighth-cycle, not seconds. The Reggaeton technique snippet exercises it through
+the actual bundled engine and offline piano. It is now in the shared command /
+autocomplete catalogue; the known-function unit check remains unchanged.

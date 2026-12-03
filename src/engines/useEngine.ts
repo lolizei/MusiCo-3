@@ -68,5 +68,18 @@ export function useEngine(engineId: string, sink: EngineSink) {
   const getPianoSnapshot = useCallback(() => engine?.getPianoSnapshot?.() ?? null, [engine]);
   const getLivePianoFrame = useCallback(() => engine?.getLivePianoFrame?.() ?? null, [engine]);
 
-  return { descriptor, state, run, stop, isPlaying, getAudioOutput, getPianoSnapshot, getLivePianoFrame, available: !!engine };
+  const getCyclePosition = useCallback(() => { try { return engine?.getCyclePosition?.() ?? null; } catch { return null; } }, [engine]);
+
+  const getPlaybackFrame = useCallback(() => engine?.getPlaybackFrame?.() ?? null, [engine]);
+
+  const getInlineRuntime = useCallback(() => engine?.getInlineRuntime?.() ?? null, [engine]);
+
+  const getInlineAnalyser = useCallback((id: string) => engine?.getInlineAnalyser?.(id) ?? null, [engine]);
+
+  // One stable object per engine/state, so callbacks that depend on it are not
+  // recreated by unrelated shell renders.
+  return useMemo(
+    () => ({ getInlineAnalyser, getInlineRuntime, getPlaybackFrame, descriptor, state, run, stop, isPlaying, getAudioOutput, getPianoSnapshot, getLivePianoFrame, getCyclePosition, available: !!engine }),
+    [getCyclePosition, getInlineAnalyser, getInlineRuntime, getPlaybackFrame, descriptor, state, run, stop, isPlaying, getAudioOutput, getPianoSnapshot, getLivePianoFrame, engine],
+  );
 }

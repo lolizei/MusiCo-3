@@ -15,7 +15,7 @@ if mode == 'zip':
             if file.is_file():
                 output.write(file, pathlib.Path(source.name) / file.relative_to(source))
 elif mode == 'tar':
-    executable = {'musico-3', 'chrome_crashpad_handler', 'chrome-sandbox'}
+    executable = {'launch-musico-3.sh', 'musico-3', 'chrome_crashpad_handler', 'chrome-sandbox'}
     def attributes(info):
         # No SUID bits or privileged install script; use Chromium's normal
         # user-namespace sandbox. Never work around sandbox failures by disabling it.

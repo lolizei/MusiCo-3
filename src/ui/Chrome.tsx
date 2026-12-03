@@ -1,4 +1,8 @@
-import { useEffect, useState } from 'react';
+import { AppSelect } from './AppSelect';
+import { ToolbarExtras } from './ToolbarExtras';
+import { toolbarButtonLabel, TOOLBAR_DETAILS, type ToolbarItem } from '../settings/toolbar';
+import { useEffect, useRef } from 'react';
+import { useCursorPosition } from '../editor/cursorStore';
 import type { EngineState } from '../engines/types';
 import type { EngineDescriptor } from '../engines/types';
 import { ENGINES } from '../engines/registry';
@@ -36,14 +40,14 @@ export function TitleBar(p: TitleBarProps) {
       <div className="title-controls">
         <label className="engine-select" title="Music engine for this project">
           <span>engine</span>
-          <select value={p.engineId} onChange={(e) => p.onEngineChange(e.target.value)} data-testid="engine-select">
+          <AppSelect label="Music engine" value={p.engineId} onValueChange={value => p.onEngineChange(value)} testId="engine-select">
             {ENGINES.map((e) => (
               <option key={e.id} value={e.id} disabled={!e.available}>
                 {e.name}
                 {e.available ? '' : ' (not available yet)'}
               </option>
             ))}
-          </select>
+          </AppSelect>
         </label>
         <button
           className="tbtn"
@@ -60,6 +64,14 @@ export function TitleBar(p: TitleBarProps) {
 }
 
 interface ToolbarProps {
+  onDuo(): void;
+  /** Pointer or keyboard focus reached DUO: fetch its code before the click. */
+  onDuoIntent?(): void;
+  editorOnly?: boolean;
+  onToggleEditorOnly?(): void;
+  toolbarOrder?: ToolbarItem[];
+  toolbarVisible?: ToolbarItem[];
+  toolbarMore?: ToolbarItem[];
   canRun: boolean;
   playing: boolean;
   disabledReason?: string;
@@ -77,8 +89,7 @@ interface ToolbarProps {
   onPianoRoll(): void;
   onSoundMath(): void;
   onSamples(): void;
-  onDiscoveries(): void;
-  onCloud(): void;
+  onPlugins(): void;
   samplesEnabled: boolean;
   shortcuts: Shortcuts;
   liveUpdate: boolean;
@@ -89,16 +100,15 @@ export function Toolbar(p: ToolbarProps) {
   const runTitle = p.canRun ? `${p.playing ? p.liveUpdate ? 'Update the music without stopping' : 'Replace the music (brief gap)' : 'Play your code'} (${key('run')})` : p.disabledReason;
   return (
     <nav className="toolbar" aria-label="Main actions">
-      {window.desktopApp?.saves && <button className="tbtn" onClick={p.onCloud} data-testid="btn-cloud">[ CLOUD ]</button>}
       <button className="tbtn tbtn-primary" onClick={p.onRun} disabled={!p.canRun} title={runTitle} data-testid="btn-run">
         [▶ {p.playing ? 'UPDATE' : 'RUN'}]
       </button>
-      <button className="tbtn" onClick={p.onStop} disabled={!p.canRun || !p.playing} title={`Stop music (${key('stop')})`} data-testid="btn-stop">
+      <button className="tbtn tbtn-stop" onClick={p.onStop} disabled={!p.canRun || !p.playing} title={`Stop music (${key('stop')})`} data-testid="btn-stop">
         [■ STOP]
       </button>
-      <button className="tbtn" onClick={p.onRestart} disabled={!p.canRun} title="Stop, then play from the start" data-testid="btn-restart">
+      {!p.editorOnly && <button className="tbtn" onClick={p.onRestart} disabled={!p.canRun} title="Stop, then play from the start" data-testid="btn-restart">
         [↻ RESTART]
-      </button>
+      </button>}
       <span className="toolbar-gap" aria-hidden="true" />
       <button className="tbtn" onClick={p.onSave} title={`Save project (${key('save')})`} data-testid="btn-save">
         [♡ SAVE]
@@ -109,21 +119,19 @@ export function Toolbar(p: ToolbarProps) {
       <button className="tbtn" onClick={p.onNew} title={`New project tab (${key('newProject')})`} data-testid="btn-new">
         [NEW]
       </button>
-      <button className="tbtn" onClick={p.onExamples} title="Load a working example song" data-testid="btn-examples">
-        [EXAMPLES]
-      </button>
-      <button className="tbtn" onClick={p.onPalette} title={`Command palette (${key('openPalette')})`} data-testid="btn-palette">
-        [COMMANDS]
-      </button>
-      <button className="tbtn" onClick={p.onSettings} title={`Customize (${key('settings')})`} data-testid="btn-settings">[SETTINGS]</button>
-      <button className="tbtn" onClick={p.onCopy} title="Copy the current editor code" data-testid="btn-copy">[COPY CODE]</button>
-      <button className="tbtn" onClick={p.onPianoRoll} title="Build a Strudel melody and drum pattern" data-testid="btn-pianoroll">[PIANO ROLL]</button>
-      <button className="tbtn" onClick={p.onSoundMath} title="Genre sketches and math controls for Strudel" data-testid="btn-sound-math">[SOUND MATH]</button>
-      <button className="tbtn" onClick={p.onSamples} disabled={!p.samplesEnabled} title="Manage Strudel sample sources" data-testid="btn-samples">[SAMPLES]</button>
-      <button className="tbtn" onClick={p.onHelp} title={`Help (${key('help')})`}>
-        [? HELP]
-      </button>
-      <button className="tbtn" onClick={p.onDiscoveries} data-testid="btn-discoveries">[♡ DISCOVERIES]</button>
+      <button className="tbtn" aria-pressed={!!p.editorOnly} onClick={p.onToggleEditorOnly} data-testid="btn-editor-only">[editor only: {p.editorOnly ? 'on' : 'off'}]</button>
+      {!p.editorOnly && <button className="tbtn" onClick={p.onDuo} onPointerEnter={p.onDuoIntent} onFocus={p.onDuoIntent} data-testid="btn-duo">[DUO]</button>}
+      <ToolbarExtras order={p.toolbarOrder} visible={p.toolbarVisible} more={p.toolbarMore} onCustomize={p.onSettings} actions={[
+        {id:'examples',label:toolbarButtonLabel('examples'),testId:'btn-examples',title:TOOLBAR_DETAILS.examples,run:p.onExamples},
+        {id:'commands',label:toolbarButtonLabel('commands'),testId:'btn-palette',title:`Command palette (${key('openPalette')})`,run:p.onPalette},
+        {id:'settings',label:toolbarButtonLabel('settings'),testId:'btn-settings',title:`Customize (${key('settings')})`,run:p.onSettings},
+        {id:'copy',label:toolbarButtonLabel('copy'),testId:'btn-copy',title:TOOLBAR_DETAILS.copy,run:p.onCopy},
+        {id:'piano',label:toolbarButtonLabel('piano'),testId:'btn-pianoroll',title:TOOLBAR_DETAILS.piano,run:p.onPianoRoll},
+        {id:'math',label:toolbarButtonLabel('math'),testId:'btn-sound-math',title:TOOLBAR_DETAILS.math,run:p.onSoundMath},
+        {id:'samples',label:toolbarButtonLabel('samples'),testId:'btn-samples',disabled:!p.samplesEnabled,run:p.onSamples},
+        {id:'plugins',label:toolbarButtonLabel('plugins'),testId:'btn-plugins',title:TOOLBAR_DETAILS.plugins,run:p.onPlugins},
+        {id:'help',label:toolbarButtonLabel('help'),title:`Help (${key('help')})`,run:p.onHelp},
+      ]} />
     </nav>
   );
 }
@@ -132,7 +140,6 @@ interface StatusBarProps {
   descriptor?: EngineDescriptor;
   state: EngineState;
   animations: boolean;
-  cursor: { line: number; column: number };
   storagePersistent: boolean;
 }
 
@@ -145,26 +152,36 @@ const STATE_LABEL: Record<EngineState, string> = {
   error: 'error',
 };
 
-export function StatusBar(p: StatusBarProps) {
-  const [frame, setFrame] = useState(0);
-  const playing = p.state === 'playing';
+/** Decorative playing glyph; updates its own text node instead of re-rendering React. */
+function PlaySpinner({ animations }: { animations: boolean }) {
+  const ref = useRef<HTMLSpanElement>(null);
   useEffect(() => {
-    if (!playing || !p.animations) return;
-    const id = window.setInterval(() => setFrame((f) => (f + 1) % PLAY_FRAMES.length), 180);
+    const el = ref.current;
+    if (!el || !animations) return;
+    let frame = 0;
+    const id = window.setInterval(() => { frame = (frame + 1) % PLAY_FRAMES.length; el.textContent = ` ${PLAY_FRAMES[frame]}`; }, 180);
     return () => window.clearInterval(id);
-  }, [playing, p.animations]);
+  }, [animations]);
+  return <span aria-hidden="true" ref={ref}> {animations ? PLAY_FRAMES[0] : '♪'}</span>;
+}
+
+function CursorReadout() {
+  const cursor = useCursorPosition();
+  return <span className="status-right">Ln {cursor.line}, Col {cursor.column}</span>;
+}
+
+export function StatusBar(p: StatusBarProps) {
+  const playing = p.state === 'playing';
 
   return (
     <footer className="statusbar">
       <span>ENGINE: {p.descriptor?.name.toUpperCase() ?? 'NONE'}</span>
       <span className={`state state-${p.state}`} data-testid="engine-state">
         STATUS: {STATE_LABEL[p.state]}
-        {playing && <span aria-hidden="true"> {p.animations ? PLAY_FRAMES[frame] : '♪'}</span>}
+        {playing && <PlaySpinner key={String(p.animations)} animations={p.animations} />}
       </span>
       {!p.storagePersistent && <span className="state-error">storage blocked: export to keep your work</span>}
-      <span className="status-right">
-        Ln {p.cursor.line}, Col {p.cursor.column}
-      </span>
+      <CursorReadout />
     </footer>
   );
 }

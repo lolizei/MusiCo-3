@@ -3,7 +3,7 @@ import assert from 'node:assert/strict';
 import { mkdtemp, rm, readFile, writeFile } from 'node:fs/promises';
 import os from 'node:os';
 import path from 'node:path';
-import { SYNC_KEYS, LOCAL_KEYS, SnapshotStore, mergeSnapshots, parseSnapshot, validAccount, deviceIdentity, type Snapshot } from '../../desktop/cloud-store.mjs';
+import { SYNC_KEYS, LOCAL_KEYS, SKETCH_KEYS, SnapshotStore, mergeSnapshots, parseSnapshot, validAccount, deviceIdentity, type Snapshot } from '../../desktop/cloud-store.mjs';
 const key = 'beatexe.projects.v1';
 const snap = (device: string, value: string | null, clock: Record<string, number>, time = 1): Snapshot => ({ version: 1, device, entries: { [key]: { value, time, clock } } });
 test('causal later edits beat old files even with a backwards clock', () => {
@@ -80,5 +80,28 @@ test('device limit is enforced before creating an unreadable extra save file', a
     await Promise.all(Array.from({ length: 64 }, (_, i) => writeFile(path.join(root, `sync-pc-${i}.json`), JSON.stringify(snap(`pc-${i}`, 'same', { [`pc-${i}`]: 1 })))));
     const next = new SnapshotStore(root, path.join(root, 'backups'), 'new-device'); await next.load();
     await assert.rejects(next.write(key, 'change'), /Device save limit/);
+  } finally { await rm(root, { recursive: true, force: true }); }
+});
+
+test('v2 Piano Roll drafts survive native restart without changing legacy Cloud snapshots', async () => {
+  const { SAVE_KEYS } = await import('../../src/projects/desktopStorage');
+  const { emptySketch, serializeSketch, loadSketch, SKETCH_KEY } = await import('../../src/editor/piano/sketch');
+  assert.ok(SAVE_KEYS.includes(SKETCH_KEY));
+  assert.ok(SKETCH_KEYS.includes(SKETCH_KEY));
+  assert.ok(!LOCAL_KEYS.includes(SKETCH_KEY));
+  assert.ok(!SYNC_KEYS.includes(SKETCH_KEY));
+  const root = await mkdtemp(path.join(os.tmpdir(), 'piano-native-save-'));
+  try {
+    const legacy = JSON.stringify({ version: 1, device: 'legacy', entries: {} });
+    const sketch = emptySketch(); sketch.bars = 8;
+    sketch.notes = [{ id: 1, midi: 84, start: 124, length: 4 }];
+    const first = new SnapshotStore(path.join(root, 'local'), path.join(root, 'backups'), 'device', SKETCH_KEYS);
+    await first.load(); await first.write(SKETCH_KEY, serializeSketch(sketch));
+    const second = new SnapshotStore(path.join(root, 'local'), path.join(root, 'backups'), 'device', SKETCH_KEYS);
+    const saved = await second.load();
+    const loaded = loadSketch({ getItem: k => saved.values[k] ?? null, setItem: () => {}, removeItem: () => {} });
+    assert.deepEqual(loaded.sketch, sketch);
+    assert.equal(loaded.blocked, false);
+    assert.equal(parseSnapshot(legacy, SYNC_KEYS).device, 'legacy');
   } finally { await rm(root, { recursive: true, force: true }); }
 });

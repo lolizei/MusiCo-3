@@ -1,3 +1,6 @@
+> Historical local Discoveries design. Its badge UI was removed on 14 October 2026.
+> For current Steam-only behavior see [STEAM_ACHIEVEMENTS.md](STEAM_ACHIEVEMENTS.md) and [PROJECT_HANDOVER.md](PROJECT_HANDOVER.md).
+
 # Discoveries: rewards for experimenting
 
 The ♡ DISCOVERIES toolbar button opens 16 local badges. No tool or sound is

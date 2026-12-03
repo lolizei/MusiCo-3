@@ -1,0 +1,17 @@
+.duo { display:flex; flex-direction:column; gap:10px; min-width:0; }
+.duo p { margin:0; line-height:1.5; }
+.duo label { display:flex; gap:8px; align-items:center; flex-wrap:wrap; }
+.duo input:not([type=checkbox]), .duo textarea { flex:1; min-width:0; width:100%; color:var(--fg); background:var(--bg); border:1px solid var(--border); padding:6px; font:inherit; }
+.duo-people { display:flex; gap:12px; flex-wrap:wrap; }
+.duo-people span { border-left:4px solid; padding-left:8px; }
+.duo-editor { height: min(45vh,420px); min-height:180px; border:1px solid var(--border); overflow:hidden; }
+.duo-editor .code-editor { height:100%; }
+.duo .cm-ySelectionCaret { z-index:2; }
+
+.settings-dialog:has(.duo) { width:min(1080px,96vw); }
+.duo > button { align-self:flex-start; }
+.duo-actions { display:flex; gap:10px; flex-wrap:wrap; }
+.duo-presence { position:sticky; top:-18px; z-index:5; padding:8px 0; background:var(--bg); }
+.duo details { min-width:0; }
+.duo summary { cursor:pointer; }
+.duo input[type=checkbox] { flex:none; }

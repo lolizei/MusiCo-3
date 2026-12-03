@@ -76,7 +76,7 @@ try {
   await page.keyboard.press('Escape');
   check('cancel preserves unsaved code', (await content.textContent()).includes('unsaved melody'));
   await page.getByRole('tab', { name: 'snippets', exact: true }).click();
-  check('expanded library lists all 80 snippets', SNIPPETS.length === 80 && await page.locator('.snippet').count() === SNIPPETS.length);
+  check('expanded library lists all snippets including math', SNIPPETS.length >= 88 && await page.locator('.snippet').count() === SNIPPETS.length);
   await page.getByLabel('Find a snippet').fill('offline');
   check('offline search finds no-download percussion and melody starters', await page.getByRole('button', { name: 'Preview offline synth kick', exact: true }).isVisible() && await page.getByRole('button', { name: 'Preview bundled piano phrase', exact: true }).isVisible());
   await page.getByLabel('Find a snippet').fill('sleepy');

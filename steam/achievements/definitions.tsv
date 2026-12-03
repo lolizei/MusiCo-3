@@ -1,0 +1,20 @@
+API Name	Display Name	Description	Set By	Hidden	Achieved Icon	Unachieved Icon
+NEW_LOOK	A studio of your own	Change your theme.	Client	No	icons/NEW_LOOK.jpg	icons/NEW_LOOK-locked.jpg
+TERMINAL_FRIEND	New studio buddy	Change your terminal ASCII companion.	Client	No	icons/TERMINAL_FRIEND.jpg	icons/TERMINAL_FRIEND-locked.jpg
+GUIDE	Curious cat	Open HELP or choose a guide lesson.	Client	No	icons/GUIDE.jpg	icons/GUIDE-locked.jpg
+FIRST_SONG	Hello, music!	Save a nonempty project and successfully RUN that same code.	Client	No	icons/FIRST_SONG.jpg	icons/FIRST_SONG-locked.jpg
+FIRST_RECORDING	Caught on tape	Finish a recording containing audio frames.	Client	No	icons/FIRST_RECORDING.jpg	icons/FIRST_RECORDING-locked.jpg
+FIRST_EXPORT	Take it with you	Export a recording as WAV or FLAC.	Client	No	icons/FIRST_EXPORT.jpg	icons/FIRST_EXPORT-locked.jpg
+PIANO	Draw a melody	Create a nonempty piano-roll sketch and successfully RUN it.	Client	No	icons/PIANO.jpg	icons/PIANO-locked.jpg
+MATH	Shape explorer	Successfully preview a Sound Math style.	Client	No	icons/MATH.jpg	icons/MATH-locked.jpg
+SOUNDS_3	3 new voices	Trigger 3 different starter sounds in Strudel.	Client	No	icons/SOUNDS_3.jpg	icons/SOUNDS_3-locked.jpg
+SOUNDS_5	5 new voices	Trigger 5 different starter sounds in Strudel.	Client	No	icons/SOUNDS_5.jpg	icons/SOUNDS_5-locked.jpg
+SOUNDS_9	Starter sound safari	Trigger 9 different starter sounds in Strudel.	Client	No	icons/SOUNDS_9.jpg	icons/SOUNDS_9-locked.jpg
+SNIPPETS_5	5 little experiments	Preview 5 different built-in snippets for at least two seconds.	Client	No	icons/SNIPPETS_5.jpg	icons/SNIPPETS_5-locked.jpg
+SNIPPETS_20	20 little experiments	Preview 20 different built-in snippets for at least two seconds.	Client	No	icons/SNIPPETS_20.jpg	icons/SNIPPETS_20-locked.jpg
+HOURS_1	Finding your rhythm	Spend 1 active hour exploring. No deadline.	Client	No	icons/HOURS_1.jpg	icons/HOURS_1-locked.jpg
+HOURS_10	10 hours of curiosity	Spend 10 active hours exploring. No deadline.	Client	No	icons/HOURS_10.jpg	icons/HOURS_10-locked.jpg
+HOURS_50	50 hours of curiosity	Spend 50 active hours exploring. No deadline.	Client	No	icons/HOURS_50.jpg	icons/HOURS_50-locked.jpg
+RETURN_TO_PROJECT	Back to the Beat	Reopen a saved project and play it again.	Client	No	icons/RETURN_TO_PROJECT.jpg	icons/RETURN_TO_PROJECT-locked.jpg
+MATH_TO_MUSIC	Shape into Song	Turn a Sound Math idea into a saved track.	Client	No	icons/MATH_TO_MUSIC.jpg	icons/MATH_TO_MUSIC-locked.jpg
+ZDJ	ZDJ	Name a saved track zdj.	Client	Yes	icons/ZDJ.jpg	icons/ZDJ-locked.jpg

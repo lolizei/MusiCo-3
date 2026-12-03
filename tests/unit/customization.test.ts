@@ -106,7 +106,7 @@ test('theme JSON roundtrips all presets and sanitizes custom ids', () => {
     const custom=importTheme(exportTheme(theme));
     assert.equal(custom.id,'custom');assert.deepEqual(custom.colors,theme.colors);assert.equal(custom.name,theme.name);
   }
-  assert.equal(getTheme('missing').id,'midnight');
+  assert.equal(getTheme('missing').id,'cmd');
   assert.ok(THEMES.every(theme=>contrastRatio(theme.colors.fg,theme.colors.bg)>4.5));
 });
 test('theme imports reject incomplete colors, CSS injection and future formats', () => {
@@ -122,6 +122,6 @@ test('custom theme and remapped shortcuts persist together; old settings gain de
   const settings=sanitizeSettings({themeId:'custom',customTheme:custom,shortcuts:{...DEFAULT_SHORTCUTS,run:'F8'}});
   saveSettings(kv,settings);
   assert.deepEqual(loadSettings(kv),settings);
-  assert.equal(sanitizeSettings({themeId:'custom',customTheme:{}}).themeId,'midnight');
+  assert.equal(sanitizeSettings({themeId:'custom',customTheme:{}}).themeId,'cmd');
   assert.deepEqual(sanitizeSettings({themeId:'amber'}).shortcuts,DEFAULT_SHORTCUTS);
 });

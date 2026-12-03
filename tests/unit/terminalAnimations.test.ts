@@ -38,3 +38,10 @@ test('terminal completion discovers companion settings and valid values', () => 
   assert.deepEqual(completeCommandLine('set mascotspeed ', data), ['slow', 'normal', 'fast']);
   assert.ok(completeCommandLine('set st', data).includes('startup'));
 });
+
+test('reduced motion preference validates old data and survives save/reload', () => {
+ assert.equal(sanitizeSettings({reduceMotion:'yes'}).reduceMotion,false);
+ assert.equal(sanitizeSettings({}).reduceMotion,false);
+ const kv=createMemoryStore();saveSettings(kv,{...DEFAULT_SETTINGS,reduceMotion:true});
+ assert.equal(loadSettings(kv).reduceMotion,true);
+});

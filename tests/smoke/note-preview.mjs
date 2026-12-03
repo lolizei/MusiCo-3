@@ -33,7 +33,8 @@ try {
   await ready();
   const original = '$: note("[c4,e4,g4] ~ a4 ~").s("triangle").gain(0.05)';
   await editor.fill(original);
-  await page.getByTestId('btn-note-view').click();
+  if(await page.getByRole('button',{name:'[show playback]',exact:true}).count()) await page.getByRole('button',{name:'[show playback]',exact:true}).click();
+  await page.getByLabel('Playback view',{exact:true}).selectOption('notes');
   check('view asks for real evaluation before showing notes', await page.getByText('Press RUN or preview a snippet', { exact: false }).count() === 1);
   await page.getByTestId('btn-run').click(); await playing();
   if (!calls) {

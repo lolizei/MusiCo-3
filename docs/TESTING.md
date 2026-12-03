@@ -1,5 +1,36 @@
 # Manual audio checklist
 
+## October 17 structure and export regression checks
+
+After `npm run build` and `npm test`, run `node tests/smoke/workspace-actions.mjs`,
+`node tests/smoke/toolbar.mjs`, `node tests/smoke/workspace-layout.mjs` and
+`node tests/smoke/editor-only.mjs`. The new action suite verifies independent
+layout preferences, panel/error-mode separation, focus return, persistence, More
+grouping and a narrow viewport. Export policy tests use synthetic private files
+and malicious ZIP names under temporary roots; never substitute real saves.
+See [the result record](PROJECT_CLEANUP_2026-10-17.md).
+
+
+## October 16 pre-release source checks
+
+After `npm run build` and `npm test`, focused new suites:
+
+- `node tests/smoke/diagnostics.mjs`: clipboard success/failure and no copy-time
+  network, browser fallback, native allowlisted read and foreign renderer denial.
+- `node tests/smoke/sample-recovery.mjs`: authored availability labels, blocked
+  map/audio fetch and decode failure, explicit reload through recovery, no
+  autoplay/queued retry and measured audio recovery.
+- `node tests/smoke/error-hints.mjs`: real Strudel errors retain code, caret and
+  focus; unknown error fallback and successful RUN/STOP.
+- `node tests/smoke/playback-view-settings.mjs`: all 13 view IDs survive reload,
+  V/select agree, malformed settings fall back, hidden stays hidden and no autoplay.
+
+Also use the existing sample, beginner, worklet, panel, achievement and Cloud
+suites for their affected areas. Cloud now has 16 isolated checks, including
+Playback settings transfer. Steam is mocked and files copied in tests; real
+server acceptance remains owner work. No real profiles are used by these suites.
+The source changes are not part of a newly uploaded Steam package.
+
 ## Desktop save files / Steam Cloud
 
 Run `npm run test:cloud` for isolated native save/migration/conflict checks.
@@ -59,7 +90,7 @@ Run `npm run test:live-piano` or `node tests/smoke/live-piano.mjs PATH_TO_EXE`.
 Tests use the actual bundled piano with external networking blocked, measure
 final output, verify exact chord/scale key highlights, advancing bars, rests,
 STOP, instrument changes and motion preferences. No listening claim is inferred.
-Use **live piano** below the editor, then RUN a song with `.s("piano")`.
+Open **show playback** → View → **Live piano**, then RUN a song with `.s("piano")`.
 Listen and compare the keys against the notes/chords; try a different instrument
 and a snippet preview. Highlights describe scheduled note duration, so release
 and reverb tails can remain audible after keys release. This is a note-event
@@ -270,8 +301,8 @@ Desktop checks use a temporary profile; they do not modify saved user music.
 Uses the real production build, CodeMirror and Strudel. Checks the accessible
 note table, unsaved-work protection, snippet filtering/insertion/undo, CSS cat
 frames, reduced motion and animation settings, plus 320px/390px layouts.
-Checks the 12-lesson picker, search/troubleshooting and expanded note lessons.
-Evaluates all 80 snippets and 11 playable tutorial lessons in the real engine,
+Checks the 20-lesson picker, search/troubleshooting and expanded note lessons.
+Evaluates all 118 snippets and 19 playable tutorial lessons in the real engine,
 blocks external networking for the new offline starters, and previews the FM
 bass through the actual app without changing editor code. It measures nonzero
 output/headroom for all ten melody starters. Listen to
@@ -401,7 +432,7 @@ fake call-counting cancellation checks. To test the packaged Windows app:
 The test uses a fresh temporary profile and native close-dialog responses for
 Stay/Exit; it does not modify your saved music.
 
-Manual acceptance: RUN a melody and open **show note view** below the editor.
+Manual acceptance: RUN a melody, open **show playback** and choose **Note timeline**.
 Check chords and rests; change the code and RUN to refresh. Preview a layer,
 effect and tempo snippet from HELP → snippets, then a personal library starter.
 Listen for the intended sound, check that editor code is unchanged, press
@@ -409,7 +440,7 @@ Listen for the intended sound, check that editor code is unchanged, press
 or recording is unsaved: Stay must retain the app and work; save/export and
 `exit` must close it. The note view shows pattern timing over cycles 1–4, not
 an audio envelope, and may differ from later random/live-input events.
-# Discoveries acceptance
+# Discoveries acceptance (historical; local badge UI removed)
 
 Run `npm run test:discoveries` for real production-browser reward checks, with
 CodeMirror and Strudel, without reward/engine doubles. Run `npm test` for pure
@@ -421,4 +452,180 @@ them and confirm progress still saves. Save and RUN a project, record/export
 audio, preview different snippets, and generate/RUN a piano-roll melody. Reload
 and check progress. Leave the app hidden or idle for two minutes: that time
 must not earn active-use rewards. Long 10/50-hour runtime acceptance is not
-claimed; thresholds are unit tested. Native Steam unlocks are not connected.
+claimed; thresholds are unit tested. The current source links earned badges through the Steamworks bridge. Run
+`node tests/smoke/steam-achievements.mjs` for six isolated Electron/IPC checks
+with mocked Steam responses. The uploaded Steam Build 25917455 predates this
+bridge. Definitions and the new build must be published/installed, then real
+Steam-client unlocks must be checked on Windows and Linux; mocked tests do not
+prove server persistence. See STEAM_ACHIEVEMENTS.md.
+
+## Playback highlighting and ASCII visualizer
+
+Run `npm run test:playback-visuals` for real Strudel token timing, invalidation,
+eleven canvas modes, resizing, controls, output probing and renderer benchmarks.
+Drum samples use local WAV fixtures. See [PLAYBACK_VISUALS.md](PLAYBACK_VISUALS.md)
+for architecture, measurements and remaining hardware listening checks.
+
+## Beginner Math Music
+
+`npm run test:math-music` plays all eight Math Music lessons through real Strudel
+with network sample requests blocked, checks final-output samples and clipping,
+and verifies the math snippet category, preview and notes explanations.
+The guide has 20 lessons and the snippet library has 118 entries. Examples use
+original explanatory text and built-in oscillators; reference screenshots are
+not shipped. Falling pitch is sampled as short notes, not a continuous glide.
+Listening quality remains a manual check.
+
+## Custom toolbar
+
+`npm run test:toolbar` checks reordering, hiding, More-menu access to Settings,
+persistence after reload, Escape and reset. Settings → Toolbar after [NEW]
+controls visibility and order; fixed playback/save/open/new buttons remain.
+Hidden actions retain their existing callbacks and shortcuts. More always offers
+Customize toolbar. Layout is stored in the existing settings record.
+
+## Combined playback panel / Steam-only UI
+
+`node tests/smoke/playback-panel.mjs` checks all thirteen views, collapse cleanup,
+no ASCII-only control and no Discoveries button. Steam achievement feedback is
+in Settings; `node tests/smoke/steam-achievements.mjs` tests its isolated native
+bridge with mocked SDK responses. Local badge/celebration UI has been removed.
+
+## October 14 editor, ASCII and genre update
+
+After building, run:
+
+```bash
+npm test
+node tests/smoke/playback-panel.mjs
+node tests/smoke/playback-visuals.mjs
+node tests/smoke/highlight-fade.mjs
+node tests/smoke/terminal-feedback.mjs
+node tests/smoke/guide-motion.mjs
+node --import tsx tests/smoke/genre-snippets.mjs
+node --import tsx tests/smoke/math-music.mjs
+node --import tsx tests/smoke/beginner.mjs
+```
+
+The matching npm scripts build first. Run performance checks alone so other test
+browsers do not compete for resources. Ports are fixed per suite; keep them free.
+Genre tests can target one ID: `npm run test:genres -- drum-and-bass`.
+
+Coverage: all 13 panel views and V wrapping through note/piano views; eleven audio
+modes changing with real output; all four new scenes at idle and tiny/wide grid
+sizes; audio-clock highlights, edits/re-evaluation/STOP/toggle; dense eight-layer
+frame profiling and finite retained-heap checks after repeated stopped runs;
+skippable welcome and short feedback; three educational illustrations, saved and
+system reduced motion, and narrow layouts. Unit tests retain exact-offset/time
+validation and known-function checks.
+
+All 30 genre snippets are evaluated through actual Strudel with external sample
+downloads blocked. Each plays six seconds; measurement resets after warm-up so a
+previous sound cannot provide its passing signal. Nonzero output and no measured
+full-scale samples do not establish genre authenticity, good balance or absence
+of audible glitches. Review every snippet by ear and try adjusting its layers.
+See [GENRE_SNIPPETS.md](GENRE_SNIPPETS.md).
+
+Manual: listen through real speakers/headphones; judge token onset/fade alignment,
+fast hats/many layers/high cps, and smooth mode switching. Try custom themes/fonts,
+Reduce motion on/off and the OS preference. Test rebuilt Windows/Linux desktop
+apps separately. These source/browser checks do not verify new Steam packages,
+Cloud transport, achievements or hardware routing.
+
+
+## Custom live-coding workspace (17 October 2026)
+
+After `npm run build` and `npm test`, use isolated suites:
+
+```bash
+node tests/smoke/inline-sliders.mjs
+node tests/smoke/inline-visuals.mjs
+node tests/smoke/companion-customization.mjs
+node tests/smoke/workspace-layout.mjs
+node tests/smoke/customization-guide.mjs
+```
+
+Slider checks use real Strudel signal/hap values and measured output: keyboard,
+mouse/touch, source/history, save/reload and invalidation. Inline visuals compare
+independent silent/audible expressions, associated MIDI, compact initial state,
+expand/collapse, frame cap, visibility and edit/STOP/failure/project cleanup.
+Companion tests check bounded preferences, measured energy, motion toggles,
+320px fit and persistence. Layout tests check presets/reset/keyboard More,
+unchanged saved song, continued output and visible errors. `cloud.mjs` now also
+checks these new preferences in simulated transfer between two isolated profiles.
+These do not establish Steam transport, packaged Windows execution or listening.
+
+Related regressions: `real.mjs`, `worklets.mjs`, `live-piano.mjs`, `toolbar.mjs`,
+`playback-panel.mjs`, `recording.mjs`, `achievement-october.mjs`. See
+[CUSTOM_WORKSPACE.md](CUSTOM_WORKSPACE.md) and
+[DEVELOPER_CUSTOMIZATION.md](DEVELOPER_CUSTOMIZATION.md) for extension boundaries.
+The docs unit test typechecks the complete engine example virtually (without
+installing a source engine) and verifies basic lifecycle against a fake host.
+
+
+### Text editor only mode
+
+After build/units, run `node tests/smoke/editor-only.mjs`. The isolated production
+browser checks keyboard on/off, layout restoration, source preservation, actual
+continued output, active recording finish/export availability, persisted restart,
+visible evaluation errors and 320px access. Related suites: `workspace-layout.mjs`,
+`toolbar.mjs`, `recording.mjs`. No real profiles or Steam configuration are touched.
+
+
+For optional editor-only visuals, run `node tests/smoke/editor-only-extras.mjs`.
+It checks independent Playback selection (piano/timeline/ASCII), inline scopes and
+companion visibility, explicit RUN semantics, hide/remove cleanup, normal-layout
+and source preservation, persisted restart and narrow fit in an isolated profile.
+Related regressions: `editor-only.mjs`, `playback-panel.mjs`, `inline-visuals.mjs`.
+
+
+`node tests/smoke/editor-only-highlights.mjs` checks the real scheduled token/line
+renderer in minimal mode: on/off while playing, all sample synth tokens, no second
+evaluation, unchanged normal highlight preference and saved restart. `toolbar.mjs`
+now tests explicit toolbar/More/hidden placement, actual Help/Samples removal,
+compact-mode preservation, unconditional customization access, reset and 320px.
+
+
+`node tests/smoke/editor-only-left-companion.mjs` verifies the second ASCII
+companion only appears in editor-only mode, sits at bottom left without covering
+the editor/warnings, has a selectable/None preset, follows the shared checkbox and
+motion settings, reacts to real output without evaluating music, survives restart,
+and disappears on STOP/off. Narrow geometry is checked at 320px. Related suites:
+`editor-only-extras.mjs`, `companion-customization.mjs`, `terminal-animations.mjs`.
+
+
+## Snippet insertion regression
+
+`node tests/smoke/snippet-insertion.mjs` reproduces clicking the Brazilian phonk
+card while the caret is inside a stack. It checks separate-tab creation, actual
+output, original saved/unsaved project preservation, no auto-RUN, comma-safe effect
+insertion/undo and layers outside multiline comments. Pure parser plans are tested
+in `tests/unit/snippet-insertion.test.ts`. Broader review results and commands:
+[BUG_REVIEW_2026-10-17.md](BUG_REVIEW_2026-10-17.md).
+
+## Startup logo customization (20 October)
+
+After build/unit checks: `node tests/smoke/startup.mjs` covers animation defaults,
+skipping, auto-dismiss, audio gating, OS reduced motion changes and 320px layout.
+`node tests/smoke/startup-customization.mjs` covers saved style/duration/glow,
+visual layout and disable. All storage is isolated browser test storage.
+
+## Website mascot (20 October)
+
+After build/unit checks run `node tests/smoke/website-mascot.mjs`,
+`node tests/smoke/terminal-animations.mjs` and
+`node tests/smoke/editor-only-left-companion.mjs`. The new suite scrolls the
+preview into view because offscreen animation intentionally pauses. It observes
+a real blink and complete appearance morph, then tests motion, persistence,
+small windows and both editor-only companion positions during playback/STOP.
+Unit tests cover every supplied part family and fixed-size text transitions.
+
+Run `node tests/smoke/editor-only-mascot-layout.mjs` after build for the tall
+mascot regression: both large companions remain entirely below the editor and
+above the status bar at 1280/800/320px; left speed changes independently and
+survives restart. Pair it with `editor-only-left-companion.mjs`.
+
+Run `node tests/smoke/master-boost.mjs` for measured +6 dB amplitude gain, mute,
+shared toolbar/Settings state, editor-only accessibility and restart. Pair with
+`recording.mjs` and `tester-feedback.mjs` for WAV/FLAC output regressions. These
+measure automated audio output; listening and hardware output remain manual.

@@ -1,0 +1,11 @@
+{
+  "id": "io.github.lolizei.example-engine",
+  "name": "Example: tone engine",
+  "version": "1.0.0",
+  "apiVersion": "1.0",
+  "kinds": ["engine"],
+  "capabilities": ["audio-output"],
+  "author": "MusiCo:3 Next examples",
+  "license": "AGPL-3.0-or-later",
+  "description": "Plays one sine tone at the frequency typed in the editor (40–2000 Hz). Shares Strudel's AudioContext."
+}

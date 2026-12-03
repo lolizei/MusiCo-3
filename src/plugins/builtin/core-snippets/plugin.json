@@ -1,0 +1,11 @@
+{
+  "id": "musico.core-snippets",
+  "name": "Built-in guide and snippets",
+  "version": "1.0.0",
+  "apiVersion": "1.0",
+  "kinds": ["snippets"],
+  "capabilities": ["network"],
+  "author": "lolizei",
+  "license": "AGPL-3.0-or-later",
+  "description": "The 20 beginner lessons and 118 snippets, including Math Music and the 30 original genre lessons. Some drum snippets download samples."
+}

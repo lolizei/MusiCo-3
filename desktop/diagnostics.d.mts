@@ -1,0 +1,1 @@
+export function readDiagnosticMetadata(event: { sender: { getURL(): string }; senderFrame: unknown }, window: { webContents: { getURL(): string; mainFrame: unknown } } | null, buildId: unknown, platform: string, ...args: unknown[]): { build: string; os: string };

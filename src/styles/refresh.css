@@ -1,0 +1,112 @@
+/* MusiCo:3 Next design refresh — same terminal/CRT/ASCII soul, cleaner execution.
+   Layered after global.css. Only theme variables are used for color, so every
+   built-in, plugin and custom theme follows automatically. Derived variables
+   (--border-ui, --focus, adjusted --fg-muted) come from themes/contrast.ts. */
+
+:root {
+  --space-1: 4px;
+  --space-2: 8px;
+  --space-3: 12px;
+  --space-4: 16px;
+  --text-xs: 11px;
+  --text-sm: 12px;
+  --text-md: 13px;
+  --border-ui: var(--border);
+  --focus: var(--highlight);
+}
+
+/* ---- focus: one clearly visible ring everywhere ------------------------------ */
+:focus-visible,
+.ascii-visualizer-screen:focus-visible,
+.inline-visual-toggle:focus-visible,
+.terminal-sizes button:focus-visible,
+.terminal-divider:focus-visible,
+.settings-organized button:focus-visible,
+.settings-organized input:focus-visible,
+.settings-organized select:focus-visible {
+  outline: 2px solid var(--focus);
+  outline-offset: 2px;
+}
+.piano-cell:focus-visible { outline: 2px solid var(--focus); outline-offset: -2px; }
+.tbtn:focus-visible { outline-offset: 1px; }
+
+/* ---- shell rhythm: tighter on short windows, roomier on large ---------------- */
+.app { gap: var(--space-3); }
+@media (max-height: 800px) {
+  .app { gap: var(--space-2); padding-top: var(--space-2); }
+  .logo { font-size: 1rem; }
+}
+@media (min-width: 1600px) {
+  .workspace.with-panel { grid-template-columns: minmax(0, 1fr) minmax(300px, 400px); }
+}
+
+/* ---- toolbar: transport first, clear groups, quieter secondary actions ------- */
+.toolbar { gap: var(--space-1) var(--space-1); row-gap: var(--space-1); }
+.toolbar .tbtn { padding: 3px var(--space-2); border: 1px solid transparent; }
+.toolbar .tbtn:hover:not(:disabled) { border-color: var(--fg); }
+.toolbar .tbtn-primary:not(:disabled) { border-color: var(--border-ui); color: var(--accent); }
+.toolbar .tbtn-danger:not(:disabled) { border-color: var(--border-ui); }
+.toolbar-gap { width: var(--space-2); align-self: stretch; border-left: 1px solid var(--border); margin-inline: var(--space-1); }
+.tbtn:disabled { opacity: 0.5; }
+
+/* ---- controls: borders that meet 3:1 against the surface --------------------- */
+/* :root raises specificity above lazily loaded panel stylesheets. */
+:root select,
+:root .settings-group select,
+:root .font-setting input,
+:root .settings-search input,
+:root .terminal-input input,
+:root .theme-choice,
+:root .settings-rate-choices .tbtn,
+:root .shortcut-binding {
+  border-color: var(--border-ui);
+}
+:root .theme-choice:hover { border-color: var(--fg); }
+:root .theme-choice[aria-checked=true] { border-color: var(--accent); }
+
+/* ---- panels: aligned titles and consistent inner spacing --------------------- */
+.frame-title { font-size: var(--text-md); letter-spacing: 0.02em; }
+.panel-body { padding: var(--space-2) var(--space-3) var(--space-3); }
+.tabs { gap: var(--space-1); padding: 0 var(--space-2) var(--space-2); }
+.tab { padding: 2px var(--space-2); }
+.tab:hover:not(.tab-active) { color: var(--fg); }
+.project-tabs { margin: 0 var(--space-2) var(--space-2); }
+
+/* ---- terminal audio row: readable labels, larger meters ---------------------- */
+.audio-controls { gap: var(--space-1) var(--space-3); font-size: var(--text-sm); }
+.output-meters meter { width: 56px; height: 10px; }
+
+/* ---- settings readability ---------------------------------------------------- */
+.settings-organized .settings-group p,
+.settings-group p { font-size: var(--text-md); }
+.settings-organized > .dialog-message { font-size: var(--text-md); }
+
+/* ---- STOP reads as the counterpart of RUN while something plays -------------- */
+.toolbar .tbtn-stop:not(:disabled) { color: var(--error); border-color: var(--border-ui); }
+.toolbar .tbtn-stop:hover:not(:disabled) { background: var(--error); color: var(--bg); }
+
+/* ---- layout fixes found by the smoke suites (present in the original too) ---- */
+/* The editor keeps at least 100px: an expanded Playback panel shrinks and
+   scrolls instead of squeezing the code editor to a few pixels. */
+.editor-frame .code-editor { min-height: 100px; }
+.editor-frame .playback-panel { flex-shrink: 1; min-height: 0; overflow: auto; }
+.playback-panel .ascii-visualizer-screen { height: clamp(64px, 18vh, 144px); }
+/* Companions fit the terminal by their own line count instead of assuming
+   25 lines, so "large" stays large when there is room. The taller website
+   mascot keeps the original, more conservative limit. */
+.app:not(.editor-only) .terminal-resizable .terminal-art {
+  font-size: min(var(--companion-size, 12px), calc(100cqh / (var(--companion-lines, 4) * 1.25)), 1.5cqw) !important;
+}
+.app:not(.editor-only) .terminal-resizable .terminal-art[data-animation="musico"] {
+  font-size: min(var(--companion-size, 12px), 4cqh, 1.5cqw) !important;
+}
+
+/* ---- CRT: same scanlines, softer corners ---------------------------------------
+   The vignette's darkest corner goes from 35 % to 22 % black, so text near the
+   screen edges stays readable. Text colors are additionally planned to meet
+   4.5:1 under the darkest point (themes/contrast.ts, CRT_WORST_LIGHT). */
+.crt-overlay {
+  background:
+    repeating-linear-gradient(to bottom, transparent 0 2px, rgb(0 0 0 / 0.18) 2px 3px),
+    radial-gradient(ellipse at center, transparent 60%, rgb(0 0 0 / 0.22) 100%);
+}

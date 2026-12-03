@@ -23,18 +23,18 @@ export function explainError(diag: EngineDiagnostic, knownNames: string[]): Expl
     details: [
       'Playback stopped because an audio effect is unavailable. This is not a bracket or function-name error.',
       'Save or export your code, then restart the app or reload the page to retry.',
-      'For the shape-processor error, remove .shape(...) as a temporary workaround. Other effects may need different processors.',
+      'If an unchanged built-in example still fails, copy diagnostics from Settings when reporting it.',
     ],
   };
 
   if (diag.kind === 'resource' || isResourceFailure(msg)) {
     return {
-      technical: msg,
+      ...base,
       headline: "A sample could not be downloaded or decoded.",
       details: [
         'Playback stopped because a required sound is unavailable.',
         'Check your connection and the sample URL. The server may be unavailable or the file invalid.',
-        'Strudel caches failed downloads: reload after restoring access, or try a built-in synth such as s("sine").',
+        'Strudel caches failed downloads: save/export first, use Reload sound setup after restoring access, then click RUN or Preview to retry. Built-in synths can work offline.',
       ],
     };
   }
@@ -45,9 +45,9 @@ export function explainError(diag: EngineDiagnostic, knownNames: string[]): Expl
     const guess = closestName(name, knownNames);
     return {
       ...base,
-      headline: `"${name}" isn't a function BEAT.EXE knows.`,
+      headline: `"${name}" is not defined here.`,
       details: [
-        guess ? `Did you mean "${guess}"?` : 'Check the spelling of the function name.',
+        guess ? `Did you mean "${guess}"?` : 'Check the spelling, or define this value before using it.',
         'Names are case-sensitive: "Note" and "note" are different.',
       ],
     };
@@ -81,7 +81,16 @@ export function explainError(diag: EngineDiagnostic, knownNames: string[]): Expl
     };
   }
 
-  if (/\[mini\]|mini-notation|parse error/i.test(msg) && !/Unexpected token/i.test(msg)) {
+  if (/Cannot read (?:properties|property) of (?:undefined|null)/i.test(msg)) return {
+    ...base,
+    headline: `A value is missing ${where}.`,
+    details: [
+      'Check that values are defined before chaining methods onto them.',
+      'If an unchanged built-in example fails too, this may be an engine issue; keep the original error when reporting it.',
+    ],
+  };
+
+  if (/\[mini\]|mini-notation|parse error.*(?:pattern|notation)/i.test(msg)) {
     return {
       ...base,
       headline: 'One of your pattern strings has a typo.',
@@ -116,14 +125,14 @@ export function explainError(diag: EngineDiagnostic, knownNames: string[]): Expl
     return {
       ...base,
       headline: 'There is nothing to play yet.',
-      details: ['Write a pattern like:  $: s("bd sd")', 'Or load an example with the EXAMPLES button.'],
+      details: ['Try an offline sound:  $: note("c4").s("triangle").gain(0.1)', 'Or load an example with the EXAMPLES button.'],
     };
   }
 
   return {
     ...base,
-    headline: `Something went wrong ${where}.`,
-    details: ['Check your brackets and function names.'],
+    headline: msg,
+    details: [],
   };
 }
 

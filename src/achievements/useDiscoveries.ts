@@ -1,30 +1,20 @@
 import { useCallback, useEffect, useRef, useState } from 'react';
+import { useSteamAchievements } from './useSteamAchievements';
 import type { KeyValueStore } from '../projects/store';
 import { activeElapsed, discover, loadDiscoveries, saveDiscoveries, type DiscoveryEvent } from './model';
 
 export function useDiscoveries(kv: KeyValueStore) {
   const [state, setState] = useState(() => loadDiscoveries(kv));
+  const steam = useSteamAchievements(state);
   const current = useRef(state);
   const [saved, setSaved] = useState(true);
-  const [celebration, setCelebration] = useState<string | null>(null);
   const record = useCallback((event: DiscoveryEvent) => {
     const result = discover(current.current, event, Date.now());
     if (JSON.stringify(result.state) === JSON.stringify(current.current)) return;
     current.current = result.state;
     setState(result.state);
     setSaved(saveDiscoveries(kv, result.state));
-    if (result.earned.length && result.state.celebrations) setCelebration(result.earned.at(-1)!);
   }, [kv]);
-  const celebrations = (enabled: boolean) => {
-    current.current = { ...current.current, celebrations: enabled };
-    setState(current.current); setSaved(saveDiscoveries(kv, current.current));
-    if (!enabled) setCelebration(null);
-  };
-  useEffect(() => {
-    if (!celebration) return;
-    const timer = window.setTimeout(() => setCelebration(null), 8000);
-    return () => clearTimeout(timer);
-  }, [celebration]);
   useEffect(() => {
     let last = performance.now(), input = Number.NEGATIVE_INFINITY;
     const resetClock = () => { last = performance.now(); };
@@ -49,5 +39,5 @@ export function useDiscoveries(kv: KeyValueStore) {
       window.removeEventListener('focus', resetClock); window.removeEventListener('blur', resetClock);
     };
   }, [record]);
-  return { state, record, saved, celebrations, celebration, dismiss: () => setCelebration(null) };
+  return { steam, record, saved };
 }

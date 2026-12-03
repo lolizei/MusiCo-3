@@ -1,0 +1,11 @@
+{
+  "id": "musico.core-companions",
+  "name": "Built-in ASCII companions",
+  "version": "1.0.0",
+  "apiVersion": "1.0",
+  "kinds": ["companion"],
+  "capabilities": [],
+  "author": "lolizei",
+  "license": "AGPL-3.0-or-later",
+  "description": "None, the MusiCo website mascot, cat, garden, quiet terminal, bunny, robot and stars."
+}

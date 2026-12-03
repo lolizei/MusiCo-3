@@ -16,7 +16,7 @@ export function steamLinuxBuildFiles(project, version) {
   const files = steamBuildFiles({ ...project, windowsDepotId: project.linuxDepotId }, version);
   if (project.linuxDepotId === project.windowsDepotId || project.linuxDepotId === project.appId) throw new Error('Linux needs its own depot ID.');
   // SteamCMD preview verifies flag 0x20 even when the uploader is Windows.
-  const properties = ['musico-3', 'chrome_crashpad_handler', 'chrome-sandbox']
+  const properties = ['launch-musico-3.sh', 'musico-3', 'chrome_crashpad_handler', 'chrome-sandbox']
     .map(name => `  "FileProperties"\n  {\n    "LocalPath" "MusiCo-3/${name}"\n    "Attributes" "executable"\n  }\n`).join('');
   return { app: files.app.replace('Windows preview', 'Linux preview'), depot: files.depot.replace(/}\n$/, properties + '}\n') };
 }

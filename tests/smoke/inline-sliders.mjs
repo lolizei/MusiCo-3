@@ -1,0 +1,33 @@
+import { chromium } from '@playwright/test';
+import { preview } from 'vite';
+import assert from 'node:assert/strict';
+import { installOutputMeter } from './audio-probe.mjs';
+const server=await preview({preview:{host:'127.0.0.1',port:4211,strictPort:true}});
+const browser=await chromium.launch({args:['--autoplay-policy=no-user-gesture-required']});
+const page=await browser.newPage({viewport:{width:1280,height:950},hasTouch:true}); const errors=[];page.on('pageerror',e=>errors.push(e.message));
+try {
+ await page.addInitScript(installOutputMeter);await page.route('https://**/*',r=>r.abort());
+ await page.goto('http://127.0.0.1:4211');await page.getByTestId('engine-state').filter({hasText:'ready'}).waitFor({timeout:60000});
+ const editor=page.locator('.cm-content');const code='note("c2 eb2 g2").s("sawtooth").gain(.08).lpf(slider(800, 100, 4000, 10)).onTrigger(h=>{window.__values??=[];window.__values.push(h.value.cutoff)},false)';
+ await editor.fill(code);assert.equal(await page.locator('.inline-slider input').count(),0,'visibility never evaluates');await page.getByTestId('btn-run').click();
+ const source=()=>editor.evaluate(el=>Array.from(el.querySelectorAll('.cm-line'),line=>{const copy=line.cloneNode(true);copy.querySelectorAll('.inline-slider').forEach(e=>e.remove());return copy.textContent;}).join('\n'));
+ const slider=page.locator('.inline-slider input');await slider.waitFor();await slider.focus();await slider.press('ArrowRight');await page.waitForTimeout(1200);
+ assert.ok((await source()).includes('slider(810,'));assert.equal(await slider.inputValue(),'810');
+ assert.ok(await page.evaluate(()=>window.__values.includes(810)),'real scheduled haps read changed signal');
+ assert.equal(await page.evaluate(()=>document.activeElement?.type),'range');
+ await editor.focus();await editor.press('Control+z');await page.waitForTimeout(300);assert.ok((await source()).includes('slider(800,'));assert.equal(await slider.inputValue(),'800');
+ await editor.press('Control+Shift+Z');await page.waitForTimeout(200);assert.equal(await slider.count(),1);assert.equal(await slider.inputValue(),'810');
+ await slider.evaluate(input=>{input.value='1200';input.dispatchEvent(new Event('input',{bubbles:true}));});await page.waitForTimeout(1100);
+ assert.ok(await page.evaluate(()=>window.__values.includes(1200)));assert.equal(await slider.inputValue(),'1200');
+ const box=await slider.boundingBox();await page.mouse.click(box.x+box.width*.7,box.y+box.height/2);assert.notEqual(await slider.inputValue(),'1200');
+ await page.touchscreen.tap(box.x+box.width*.3,box.y+box.height/2);assert.ok(Number(await slider.inputValue())<2500);
+ await slider.evaluate(input=>{input.value='1200';input.dispatchEvent(new Event('input',{bubbles:true}));});
+ await editor.focus();await editor.press('Control+s');await page.getByTestId('dialog-input').fill('inline demo');await page.getByTestId('dialog-input').press('Enter');
+ await page.screenshot({path:'/tmp/musico-inline-sliders.png'});assert.ok((await page.evaluate(()=>window.__levels)).nonzero>0);
+ await editor.press('Control+.');await page.waitForTimeout(180);assert.equal(await slider.count(),0,'STOP clears controls');
+ await page.reload();await page.getByTestId('engine-state').filter({hasText:'ready'}).waitFor({timeout:60000});assert.ok((await source()).includes('slider(1200,'));assert.equal(await slider.count(),0,'reload never autoplays');
+ await page.getByTestId('btn-run').click();await slider.waitFor();await editor.press('Control+End');await editor.press('Enter');await page.waitForTimeout(180);assert.equal(await slider.count(),0,'unrelated edit invalidates');
+ await editor.fill(code);await page.getByTestId('btn-run').click();await slider.waitFor();await page.getByTestId('btn-new').click();await page.waitForTimeout(150);assert.equal(await slider.count(),0,'new project clears');
+ await editor.fill('s("sine").gain(slider(0.1,0,1))');await page.getByTestId('btn-run').click();await slider.waitFor();await editor.fill('broken(');await page.getByTestId('btn-run').click();await page.waitForTimeout(150);assert.equal(await slider.count(),0,'failed evaluation clears');
+ assert.deepEqual(errors,[]);console.log('PASS inline sliders: real haps/audio, source, focus, keyboard, input events, undo/redo, save/reload, edits, STOP, failure, project switch.');
+} finally {await browser.close();await server.httpServer.close();}
